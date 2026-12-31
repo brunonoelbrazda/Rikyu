@@ -2,6 +2,7 @@
 // {name} marks a value that is filled in.
 const TEXT = {
   en: {
+    privacy: 'Privacy',
     heading: 'Learn from your own blunders', about: 'Rikyu finds the moves that cost you your chess games and lets you play those moments again.', toBoard: 'Back to the board',
     capablanca: 'You may learn much more from a game you lose than from a game you win.', capablancaName: 'José Raúl Capablanca',
     alekhine: 'You can become a big master in chess only if you see your mistakes and shortcomings. Exactly the same as in life itself.', alekhineName: 'Alexander Alekhine',
@@ -48,6 +49,7 @@ const TEXT = {
     due: 'Due for review', toShelf: 'Back to the shelf', doneFree: 'You have practised all of these. Go back to the start and pick more games.',
   },
   es: {
+    privacy: 'Privacidad',
     heading: 'Aprende de tus propios errores', about: 'Rikyu encuentra las jugadas que te costaron tus partidas de ajedrez y te deja volver a jugar esos momentos.', toBoard: 'Volver al tablero',
     capablanca: 'Puedes aprender mucho más de una partida que pierdes que de una que ganas.', capablancaName: 'José Raúl Capablanca',
     alekhine: 'Solo puedes llegar a ser un gran maestro del ajedrez si ves tus errores y defectos. Exactamente igual que en la vida misma.', alekhineName: 'Alexander Alekhine',
@@ -94,6 +96,7 @@ const TEXT = {
     due: 'Toca repasar', toShelf: 'Volver al estante', doneFree: 'Ya has practicado todas. Vuelve al inicio y elige más partidas.',
   },
   de: {
+    privacy: 'Datenschutz',
     heading: 'Lerne aus deinen eigenen Patzern', about: 'Rikyu findet die Züge, die dich deine Schachpartien gekostet haben, und lässt dich diese Momente noch einmal spielen.', toBoard: 'Zurück zum Brett',
     capablanca: 'Aus einer Partie, die du verlierst, kannst du viel mehr lernen als aus einer, die du gewinnst.', capablancaName: 'José Raúl Capablanca',
     alekhine: 'Ein großer Meister im Schach kannst du nur werden, wenn du deine Fehler und Schwächen siehst. Genau wie im Leben selbst.', alekhineName: 'Alexander Aljechin',
@@ -140,6 +143,7 @@ const TEXT = {
     due: 'Wiederholung fällig', toShelf: 'Zurück zum Regal', doneFree: 'Du hast alle geübt. Geh zum Start und wähle weitere Partien.',
   },
   hi: {
+    privacy: 'गोपनीयता',
     heading: 'अपनी ही ग़लतियों से सीखें', about: 'Rikyu वे चालें ढूँढता है जिनकी वजह से आप शतरंज की बाज़ियाँ हारे, और आपको वे पल फिर से खेलने देता है।', toBoard: 'बोर्ड पर लौटें',
     capablanca: 'जीती हुई बाज़ी के मुक़ाबले हारी हुई बाज़ी से आप कहीं ज़्यादा सीख सकते हैं।', capablancaName: 'होसे राउल कापाब्लांका',
     alekhine: 'शतरंज में बड़े उस्ताद आप तभी बन सकते हैं जब अपनी ग़लतियाँ और कमियाँ देखें। ठीक वैसे ही जैसे ज़िंदगी में।', alekhineName: 'अलेक्ज़ेंडर अलेखिन',
@@ -186,6 +190,7 @@ const TEXT = {
     due: 'दोहराने का समय', toShelf: 'शेल्फ़ पर लौटें', doneFree: 'आपने इन सबका अभ्यास कर लिया है। शुरुआत पर लौटकर और बाज़ियाँ चुनें।',
   },
   ru: {
+    privacy: 'Конфиденциальность',
     heading: 'Учитесь на своих зевках', about: 'Rikyu находит ходы, которые стоили вам шахматных партий, и даёт сыграть эти моменты заново.', toBoard: 'Назад к доске',
     capablanca: 'Проигранная партия может научить гораздо большему, чем выигранная.', capablancaName: 'Хосе Рауль Капабланка',
     alekhine: 'Стать большим мастером в шахматах можно, только видя свои ошибки и недостатки. Точно так же, как и в самой жизни.', alekhineName: 'Александр Алехин',
@@ -232,6 +237,7 @@ const TEXT = {
     due: 'Пора повторить', toShelf: 'Назад к полке', doneFree: 'Вы разобрали все позиции. Вернитесь в начало и выберите другие партии.',
   },
   it: {
+    privacy: 'Privacy',
     heading: 'Impara dai tuoi errori', about: 'Rikyu trova le mosse che ti sono costate le partite a scacchi e ti fa rigiocare quei momenti.', toBoard: 'Torna alla scacchiera',
     capablanca: 'Puoi imparare molto di più da una partita persa che da una vinta.', capablancaName: 'José Raúl Capablanca',
     alekhine: 'Puoi diventare un grande maestro di scacchi solo se vedi i tuoi errori e i tuoi difetti. Esattamente come nella vita.', alekhineName: 'Alexander Alekhine',

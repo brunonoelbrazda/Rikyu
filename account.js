@@ -1,7 +1,8 @@
 // Signing in, and the blunders Pro members keep. No other file talks to Supabase.
-import { SUPABASE_KEY, SUPABASE_URL } from './config.js';
+import { GOOGLE_CLIENT_ID, SUPABASE_KEY, SUPABASE_URL } from './config.js';
 
 const SESSION = 'bt:auth'; // where the browser remembers who is signed in
+const GOOGLE = 'bt:google'; // what was sent to Google, to recognise its answer
 const PAGE = 500;
 
 export const configured = !!SUPABASE_URL;
@@ -34,9 +35,10 @@ async function refresh() {
   me.pro = new Date(profile?.pro_until ?? 0) > new Date();
 }
 
-// Picks up an earlier session, or the return from Google or an emailed link.
+// Picks up an earlier session, the return from Google, or an emailed link.
 export async function restore() {
   if (!configured) return;
+  if (await fromGoogle()) return;
   const query = new URLSearchParams(location.search);
   const failure = query.get('error_description');
   if (failure) {
@@ -56,9 +58,35 @@ export async function restore() {
 
 const here = () => location.origin + location.pathname;
 
+const random = () => crypto.randomUUID() + crypto.randomUUID();
+async function sha256(text) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Google sends people back here with a signed token, which Supabase then checks. Only the email address is asked for.
 export async function withGoogle() {
+  const sent = { state: random(), nonce: random() };
+  sessionStorage.setItem(GOOGLE, JSON.stringify(sent));
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID, redirect_uri: here(), response_type: 'id_token', scope: 'openid email',
+    state: sent.state, nonce: await sha256(sent.nonce), prompt: 'select_account',
+  })}`);
+}
+
+// True when this visit is Google's answer and it signed someone in.
+async function fromGoogle() {
+  const answer = new URLSearchParams(location.hash.slice(1));
+  if (!answer.has('state')) return false;
+  const sent = JSON.parse(sessionStorage.getItem(GOOGLE) ?? 'null');
+  sessionStorage.removeItem(GOOGLE);
+  history.replaceState(null, '', location.pathname);
+  if (answer.get('error') === 'access_denied') return false; // changed their mind
+  if (sent?.state !== answer.get('state') || !answer.has('id_token')) throw new Error(answer.get('error') ?? '');
   await connect();
-  checked(await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here() } }));
+  checked(await client.auth.signInWithIdToken({ provider: 'google', token: answer.get('id_token'), nonce: sent.nonce }));
+  await refresh();
+  return true;
 }
 export async function sendEmail(email) {
   await connect();

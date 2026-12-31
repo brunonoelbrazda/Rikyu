@@ -89,7 +89,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 }
 
 /* Start screen */
-.home #trainer, .shelf #trainer, body:not(.home) :is(#form, #corner, #quotes), body:not(.shelf) #shelf { display: none; }
+.home #trainer, .shelf #trainer, body:not(.home) :is(#form, #corner, #quotes, #privacy), body:not(.shelf) #shelf { display: none; }
 .home {
   color-scheme: light; /* the artwork is light, whatever the system theme */
   max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0;
@@ -118,6 +118,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #quotes svg { color: #e9dfc3; }
 #quotes cite { color: #cbdc9c; font-style: normal; }
 #quotes:hover ul { animation-play-state: paused; }
+#privacy { position: fixed; right: 0; bottom: 0; padding: 11px 20px 11px 34px; background: linear-gradient(90deg, #46592b00, #46592b 24px); color: #f6f1de; font-size: .9rem; }
 @keyframes drift { to { transform: translateX(-100%); } }
 #corner { position: fixed; top: 20px; right: 20px; display: flex; gap: 10px; }
 #corner > * { min-height: 38px; border: 0; box-shadow: 0 3px 12px rgb(60 45 20 / .22); }
@@ -185,6 +186,12 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
 #account-note { color: var(--bad); }
 #account > p:is(#account-note, #soon):last-of-type { margin: 0; }
 #account-note:empty { display: none; }
+
+/* Plain text pages */
+.page { max-width: 660px; padding: 40px 20px 60px; }
+.page h1 { margin: 0; line-height: 1.2; }
+.page h2 { margin-top: 32px; font-size: 1.15rem; }
+.page li { margin-bottom: 6px; }
 
 /* The shelf */
 .shelf {
