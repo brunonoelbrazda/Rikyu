@@ -1,5 +1,5 @@
 // Quiet board effects: a drop in a tea bowl when you are right, a shiver when you are not.
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const MOVE_MS = still ? 0 : 320;
 

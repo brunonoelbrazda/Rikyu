@@ -3,6 +3,7 @@ import { Chessground } from './vendor/chessground.min.js';
 import { Engine } from './engine.js';
 import { CONFIG, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, ripple, settle, shake, washIn } from './effects.js';
+import { recap } from './recap.js';
 import { SITES, siteOf } from './sites.js';
 
 const $ = id => document.getElementById(id);
@@ -187,6 +188,7 @@ function nextPuzzle() {
   token++;
   later(0, () => {});
   clearFx();
+  $('panel').classList.remove('solved');
   if (!p) {
     current = null;
     // Keep whatever position is on the board, but lock it.
@@ -214,9 +216,7 @@ function nextPuzzle() {
   $('meta').textContent = `vs ${mine ? g.black : g.white} (${mine ? g.blackElo : g.whiteElo}), ${g.timeClass}, ${ago}` +
     (reviews[p.id] ? '. Review' : '');
   $('prompt').textContent = `${mine ? 'White' : 'Black'} to move. You went from ${OUTCOMES[outcome(p.bestScore)]} to ${OUTCOMES[outcome(p.playedScore)]} here. What should you play?`;
-  $('context').textContent = // A mate score would give the answer away.
-    (p.bestScore.mate === null ? `Evaluation: ${formatEval(p.bestScore, p.color)} before your move, ${formatEval(p.playedScore, p.color)} after.` : '') +
-    (p.clock !== null ? ` You had ${clock(p.clock)} left and spent ${p.spent.toFixed(p.spent < 10 ? 1 : 0)}s.` : '');
+  $('context').replaceChildren(recap(p));
   $('feedback').replaceChildren();
   $('promo').hidden = true;
   setActions(['Hint', hint], ['Show answer', () => { failed = true; reveal(null); }]);
@@ -348,6 +348,7 @@ function hint() {
 function reveal(success) {
   const p = current;
   solved = true;
+  $('panel').classList.add('solved'); // hides the question
   token++;
   later(0, () => {});
   clearFx();
@@ -427,7 +428,6 @@ function line(label, moves) {
   }
   return p;
 }
-const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function describe(score) {
   const side = { 1: 'you are winning', 0: 'roughly equal', [-1]: 'you are losing' }[outcome(score)];
   return `${formatEval(score, current.color)}, ${side}`;

@@ -10,6 +10,7 @@ Needs Python 3 and a modern browser, nothing to install.
 - `engine.js`: runs Stockfish 19 lite (WebAssembly) in web workers.
 - `app.js`: the quiz, review schedule and statistics.
 - `effects.js`: the board's ripples and piece movements, drawn over chessground.
+- `recap.js`: the clock and evaluation bar that replay the blunder.
 - `serve.py`: static file server, plus a fallback relay to chess.com's public API.
 
 The start screen defaults to the 25 newest blitz games that are at least 7 days old; the cog changes that. The background is `landing.webp`, made from `landing.jpeg` with `cwebp -q 80 -resize 2400 0`.
