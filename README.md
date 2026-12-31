@@ -13,7 +13,7 @@ Needs Python 3 and a modern browser, nothing to install.
 - `recap.js`: the clock and evaluation bar that replay the blunder.
 - `serve.py`: static file server, plus a fallback relay to chess.com's public API.
 
-The start screen defaults to the 25 newest blitz games that are at least 7 days old; the cog changes that, and can narrow practice to one part of the game. The opening is moves 1 to 15 (the first 5 are never analysed), the endgame starts once 6 or fewer queens, rooks, bishops and knights are left in total, and the middlegame is everything between. The background is `landing.webp`, made from `landing.jpeg` with `cwebp -q 80 -resize 2400 0`.
+The start screen defaults to the 25 newest games that are at least 7 days old; the cog changes that, and can narrow practice to one part of the game. The opening is moves 1 to 15 (the first 5 are never analysed), the endgame starts once 6 or fewer queens, rooks, bishops and knights are left in total, and the middlegame is everything between. The background is `landing.webp`, made from `landing.jpeg` with `cwebp -q 80 -resize 2400 0`.
 
 Analysis and review progress are saved in the browser's localStorage, per browser and per port.
 
