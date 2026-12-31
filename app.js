@@ -1,10 +1,12 @@
 import { Chess } from './vendor/chess.js';
 import { Chessground } from './vendor/chessground.min.js';
+import * as account from './account.js';
 import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, ripple, settle, shake, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
+import { renderShelf } from './shelf.js';
 import { SITES, siteOf } from './sites.js';
 
 const $ = id => document.getElementById(id);
@@ -19,9 +21,9 @@ const SETTINGS = 'bt:start';
 const gameKey = (account, game) => `bt:game:${account}:${game.uuid}`;
 
 let user = '';        // player name, lower case
-let account = '';     // key for saved data: tells the same name on two sites apart
+let player = '';      // key for saved data: tells the same name on two sites apart
 let results = [];     // analysed games of the current scan
-let older = [];       // blunders from games saved by earlier scans, for reviews only
+let older = [];       // saved blunders that are due, from any earlier scan
 let partial = new Map(); // game uuid -> blunders found so far in a game still being analysed
 let scanning = false;
 let phases = PHASES;  // parts of the game to practise
@@ -34,6 +36,7 @@ let ground = null;
 let timer = 0;        // the next scripted board move, if one is pending
 let helper = null;    // engine that judges the user's tries
 let seen = new Set(); // puzzles finished in this session
+let fromShelf = false; // the puzzle was opened from the shelf
 
 // ---------- scanning ----------
 
@@ -47,6 +50,9 @@ $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('username').value.trim();
   if (!name) return;
+  $('run').disabled = true;
+  await accountReady;
+  $('run').disabled = false;
   names[site()] = name;
   const settings = { site: site(), names, count: $('count').value, timeClass: $('timeClass').value, age: $('age').value, phase: $('phase').value };
   store.set(SETTINGS, settings);
@@ -65,6 +71,7 @@ function show(view) { document.body.className = view; }
 
 async function scan(name, source, filters, phase) {
   phases = phase === 'all' ? PHASES : [phase];
+  fromShelf = false;
   results = []; older = []; partial = new Map(); seen = new Set(); reviews = {};
   $('stats').hidden = $('bar').hidden = true;
   scanning = true;
@@ -75,20 +82,19 @@ async function scan(name, source, filters, phase) {
   if (!games.length) throw new Error(t('noGames'));
 
   user = name.toLowerCase();
-  account = source.accountKey(name);
-  reviews = store.get(`bt:reviews:${account}`, {});
+  player = source.accountKey(name);
+  // Only Pro members have anything saved: their reviews online, and finished analysis in this browser.
+  if (account.me.pro) ({ reviews, due: older } = await account.loadReviews(player));
   const todo = [];
   for (const game of games) {
-    const saved = store.get(gameKey(account, game));
+    const saved = account.me.pro ? store.get(gameKey(player, game)) : null;
     const known = saved?.v === CONFIG.version ? saved : { v: CONFIG.version, phases: {}, puzzles: [] };
     const missing = phases.filter(k => !known.phases[k]);
     if (missing.length) todo.push({ game, known, missing }); else results.push(known);
   }
 
-  const chosen = new Set(games.map(g => gameKey(account, g)));
-  older = Object.keys(localStorage)
-    .filter(k => k.startsWith(`bt:game:${account}:`) && !chosen.has(k))
-    .map(k => store.get(k)).filter(r => r?.v >= 2).flatMap(r => r.puzzles).filter(wanted); // version 2 blunders are still good to review
+  const chosen = new Set(games.map(g => g.uuid));
+  older = older.filter(p => wanted(p) && !chosen.has(p.id.slice(0, p.id.lastIndexOf(':'))));
 
   scanning = todo.length > 0;
   nextPuzzle(); // from games analysed earlier, if any
@@ -119,7 +125,7 @@ async function scan(name, source, filters, phase) {
           const r = { v: CONFIG.version, phases: { ...known.phases, ...found.phases }, puzzles: [...known.puzzles, ...found.puzzles] };
           partial.delete(game.uuid);
           results.push(r);
-          try { store.set(gameKey(account, game), r); } catch { /* storage full: still usable this session */ }
+          if (account.me.pro) try { store.set(gameKey(player, game), r); } catch { /* storage full: still usable this session */ }
         } catch (err) {
           partial.delete(game.uuid);
           if (engine.dead) throw err;
@@ -169,17 +175,25 @@ function queue() {
 }
 
 function record(ok) {
-  const r = reviews[current.id] ?? { box: 0, tries: 0, wins: 0 };
+  const r = reviews[current.id] ?? { box: 0, due: 0, tries: 0, wins: 0 };
   r.tries++;
   if (ok) r.wins++;
-  r.due = Date.now() + (ok ? INTERVALS[r.box] : 1) * DAY;
-  r.box = ok ? Math.min(r.box + 1, INTERVALS.length - 1) : 0;
+  // Solving it early, from the shelf, does not push the next review further away.
+  if (!ok || r.due <= Date.now()) {
+    r.due = Date.now() + (ok ? INTERVALS[r.box] : 1) * DAY;
+    r.box = ok ? Math.min(r.box + 1, INTERVALS.length - 1) : 0;
+  }
   reviews[current.id] = r;
   seen.add(current.id);
-  store.set(`bt:reviews:${account}`, reviews);
+  if (!account.me.pro) return;
+  account.save({ account: player, puzzle: current, review: { ...r }, practised: Date.now() }).catch(err => {
+    console.warn(err);
+    if (!scanning) setStatus(t('saveFailed'), true);
+  });
 }
 
 function renderQueue() {
+  if (fromShelf) { $('queue').textContent = ''; return; }
   const { due, fresh } = queue();
   const pending = current && !solved ? 1 : 0;
   const n = due.length + fresh.length - (pending && [...due, ...fresh].includes(current) ? 1 : 0);
@@ -203,7 +217,7 @@ function nextPuzzle() {
     $('prompt').textContent = t(scanning ? 'looking' : 'nothing');
     $('feedback').replaceChildren(el('p', scanning ? t('lookingMore')
       : !puzzles().length ? phases.length === 1 ? t('noBlundersPart', { part: t(phases[0]) }) : t('noBlunders')
-      : t('comeBack')));
+      : t(account.me.pro ? 'comeBack' : 'doneFree')));
     $('actions').replaceChildren();
     // A session just finished is the one moment in the quiz to ask.
     if (!scanning && seen.size) {
@@ -214,6 +228,10 @@ function nextPuzzle() {
     $('promo').hidden = true;
     return;
   }
+  load(p);
+}
+
+function load(p) {
   current = p; failed = solved = false;
 
   const g = p.game, days = Math.floor((Date.now() / 1000 - g.end) / 86400);
@@ -376,7 +394,7 @@ function reveal(success) {
     { href: from.link(p.game.url, { username: user, color: p.color, ply: p.ply }), target: '_blank', rel: 'noopener' });
   const wrap = el('p', ''); wrap.append(link); nodes.push(wrap);
   $('feedback').replaceChildren(...nodes);
-  setActions([t('next'), nextPuzzle, true]);
+  setActions(fromShelf ? [t('toShelf'), openShelf, true] : [t('next'), nextPuzzle, true]);
   renderQueue();
 }
 
@@ -407,6 +425,137 @@ function renderStats() {
     el('p', t('statsNote', { n: CONFIG.skipMoves })));
   $('stats').hidden = false;
 }
+
+// ---------- the shelf ----------
+
+async function openShelf() {
+  token++;
+  later(0, () => {});
+  clearFx();
+  current = null;
+  $('shelf-note').textContent = '';
+  $('bowls').replaceChildren();
+  show('shelf');
+  try {
+    await account.save(); // anything a lost connection left behind
+    const items = await account.loadBlunders();
+    renderShelf($('bowls'), items, openBowl);
+    if (!items.length) $('shelf-note').textContent = t('shelfEmpty');
+  } catch (err) { $('shelf-note').textContent = t('shelfFailed', { error: err.message }); }
+}
+
+function openBowl({ account: owner, puzzle, review }) {
+  fromShelf = true;
+  scanning = false;
+  results = []; older = []; partial = new Map(); seen = new Set();
+  reviews = { [puzzle.id]: review };
+  player = owner;
+  user = (puzzle.color === 'w' ? puzzle.game.white : puzzle.game.black).toLowerCase();
+  $('stats').hidden = $('bar').hidden = true;
+  setStatus('');
+  $('panel').classList.remove('solved');
+  show('play');
+  scrollTo(0, 0);
+  load(puzzle);
+}
+
+// ---------- signing in ----------
+
+const note = text => { $('account-note').textContent = text; };
+
+function renderAccount() {
+  const { email, pro } = account.me;
+  $('me').hidden = false;
+  $('me').lastElementChild.textContent = t(pro ? 'shelf' : email ? 'account' : 'signIn');
+  $('me').setAttribute('aria-label', $('me').textContent);
+  $('signed-out').hidden = !!email || !account.configured;
+  $('signed-in').hidden = !email;
+  $('who').textContent = t('signedInAs', { email });
+  for (const o of document.querySelectorAll('option[data-pro]')) {
+    o.textContent = (o.dataset.t ? t(o.dataset.t, { n: o.dataset.n }) : o.value) + (pro ? '' : ' · Pro');
+  }
+}
+
+// Without Pro, a choice that needs it goes back to the nearest free one.
+const FREE = { count: '50', age: '90' };
+function unlock(id) {
+  if (account.me.pro || !('pro' in $(id).selectedOptions[0].dataset)) return true;
+  $(id).value = FREE[id];
+  return false;
+}
+
+function openAccount(message = '') {
+  note(message);
+  $('email-form').hidden = false;
+  $('code-form').hidden = true;
+  $('account').showModal();
+}
+
+async function signedIn() {
+  renderAccount();
+  if (!account.me.pro) return;
+  await bringAlong().catch(err => console.warn(err)); // tried again next time
+}
+
+// Blunders practised before accounts existed were kept in the browser. They move to the shelf once.
+async function bringAlong() {
+  const keys = Object.keys(localStorage), old = keys.filter(k => k.startsWith('bt:reviews:'));
+  const items = old.flatMap(key => {
+    const owner = key.slice('bt:reviews:'.length), kept = store.get(key, {});
+    const puzzles = keys.filter(k => k.startsWith(`bt:game:${owner}:`)).flatMap(k => store.get(k)?.puzzles ?? []);
+    return puzzles.filter(p => kept[p.id]).map(p => {
+      const { box, due, tries, wins } = kept[p.id];
+      const practised = Math.min(Date.now(), due - (box ? INTERVALS[box - 1] : 1) * DAY);
+      return { account: owner, puzzle: p, review: { box, due, tries, wins }, practised };
+    });
+  });
+  if (items.length) await account.save(...items);
+  for (const key of old) localStorage.removeItem(key);
+}
+
+async function leave() {
+  await account.signOut();
+  for (const k of Object.keys(localStorage)) if (k.startsWith('bt:game:')) localStorage.removeItem(k);
+  $('account').close();
+  $('bowls').replaceChildren();
+  Object.keys(FREE).forEach(unlock);
+  renderAccount();
+  show('home');
+}
+
+// Runs one step of signing in, with its button off meanwhile.
+async function step(trigger, action) {
+  note('');
+  trigger.disabled = true;
+  try { await action(); } catch (err) { note(t('signInFailed', { error: err.message })); }
+  trigger.disabled = false;
+}
+
+$('me').onclick = () => account.me.pro ? openShelf() : openAccount();
+$('account-close').onclick = () => $('account').close();
+$('account').onclick = e => { if (e.target === $('account')) $('account').close(); };
+$('leave').onclick = $('leave-account').onclick = leave;
+$('google').onclick = () => step($('google'), account.withGoogle);
+$('email-form').onsubmit = e => {
+  e.preventDefault();
+  const email = $('email').value.trim();
+  step(e.submitter, async () => {
+    await account.sendEmail(email);
+    $('sent').textContent = t('sent', { email });
+    $('code').value = '';
+    $('email-form').hidden = true;
+    $('code-form').hidden = false;
+  });
+};
+$('code-form').onsubmit = e => {
+  e.preventDefault();
+  step(e.submitter, async () => {
+    await account.enterCode($('email').value.trim(), $('code').value.replace(/\s/g, ''));
+    await signedIn();
+    if (account.me.pro) $('account').close();
+  });
+};
+for (const id of Object.keys(FREE)) $(id).addEventListener('change', () => { if (!unlock(id)) openAccount(); });
 
 // ---------- small helpers ----------
 
@@ -443,6 +592,7 @@ translatePage();
 for (const [code, [name, flag]] of Object.entries(LANGUAGES)) {
   const b = button(name, () => {
     setLanguage(code);
+    renderAccount();
     showLanguage();
     showSite();
     $('error').hidden = true;
@@ -468,3 +618,9 @@ $('site').addEventListener('change', () => { $('error').hidden = true; showSite(
 if (SITES[saved.site]) document.querySelector(`[name=site][value=${saved.site}]`).checked = true;
 showSite();
 for (const k of ['count', 'timeClass', 'age', 'phase']) if (saved[k] !== undefined) $(k).value = saved[k];
+
+renderAccount();
+const accountReady = account.restore()
+  .catch(err => openAccount(err.message ? t('restoreFailed', { error: err.message }) : t('linkFailed')))
+  .then(signedIn)
+  .then(() => Object.keys(FREE).forEach(unlock));

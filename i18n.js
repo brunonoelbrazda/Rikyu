@@ -34,6 +34,15 @@ const TEXT = {
     noPlayer: '{site} has no player called “{name}”.', rateLimit: '{site} is rate-limiting requests. Wait a minute and try again.',
     siteError: '{site} returned an error ({status}).', offline: 'Could not reach {site}. Check your connection and try again.',
     engineFailed: 'The chess engine could not start.', engineTimeout: 'The chess engine stopped responding.',
+    ageMonths: 'Games {n}+ months old', signIn: 'Sign in', account: 'Account',
+    shelf: 'Your bowls', close: 'Close', price: '$2.99 a month',
+    perk1: 'Keep every blunder you practise, on a shelf of matcha bowls', perk2: 'See them again days and weeks later, on any device', perk3: 'Up to 500 games at once, and games from years ago',
+    google: 'Continue with Google', either: 'or', email: 'Email address',
+    sendEmail: 'Email me a sign-in link', sent: 'We emailed {email}. Open the link in this browser, or type the code if there is one.', code: 'Code',
+    signedInAs: 'Signed in as {email}', signOut: 'Sign out', soon: 'Pro is not on sale yet. It opens soon.',
+    signInFailed: 'That did not work. {error}', linkFailed: 'That sign-in link did not work. Use a new one, in the browser where you asked for it.', restoreFailed: 'Could not reach your account. {error}',
+    saveFailed: 'Your progress is not saved yet. It will be tried again after the next position.', shelfFailed: 'Could not load your bowls. {error}', shelfEmpty: 'Your shelf is still empty. Every blunder you practise becomes a bowl here.',
+    due: 'Due for review', toShelf: 'Back to the shelf', doneFree: 'You have practised all of these. Go back to the start and pick more games.',
   },
   es: {
     description: 'Practica las posiciones en las que fallaste en tus propias partidas de Chess.com y Lichess.',
@@ -68,6 +77,15 @@ const TEXT = {
     noPlayer: 'En {site} no hay ningún jugador llamado «{name}».', rateLimit: '{site} está limitando las peticiones. Espera un minuto e inténtalo de nuevo.',
     siteError: '{site} devolvió un error ({status}).', offline: 'No se pudo conectar con {site}. Revisa tu conexión e inténtalo de nuevo.',
     engineFailed: 'No se pudo iniciar el motor de ajedrez.', engineTimeout: 'El motor de ajedrez dejó de responder.',
+    ageMonths: 'De hace {n}+ meses', signIn: 'Entrar', account: 'Cuenta',
+    shelf: 'Tus cuencos', close: 'Cerrar', price: '2,99 US$ al mes',
+    perk1: 'Guarda cada error que practicas en un estante de cuencos de matcha', perk2: 'Vuelve a verlos días y semanas después, en cualquier dispositivo', perk3: 'Hasta 500 partidas a la vez, y partidas de hace años',
+    google: 'Continuar con Google', either: 'o', email: 'Correo electrónico',
+    sendEmail: 'Envíame un enlace de acceso', sent: 'Hemos escrito a {email}. Abre el enlace en este navegador, o escribe el código si aparece.', code: 'Código',
+    signedInAs: 'Sesión iniciada como {email}', signOut: 'Cerrar sesión', soon: 'Pro aún no está a la venta. Abrirá pronto.',
+    signInFailed: 'No ha funcionado. {error}', linkFailed: 'Ese enlace de acceso no ha funcionado. Usa uno nuevo en el mismo navegador donde lo pediste.', restoreFailed: 'No se pudo acceder a tu cuenta. {error}',
+    saveFailed: 'Tu progreso aún no se ha guardado. Se intentará de nuevo tras la siguiente posición.', shelfFailed: 'No se pudieron cargar tus cuencos. {error}', shelfEmpty: 'Tu estante aún está vacío. Cada error que practiques será un cuenco aquí.',
+    due: 'Toca repasar', toShelf: 'Volver al estante', doneFree: 'Ya has practicado todas. Vuelve al inicio y elige más partidas.',
   },
   de: {
     description: 'Übe die Stellungen, in denen du in deinen eigenen Partien auf Chess.com und Lichess gepatzt hast.',
@@ -102,6 +120,15 @@ const TEXT = {
     noPlayer: 'Auf {site} gibt es niemanden mit dem Namen „{name}“.', rateLimit: '{site} begrenzt gerade die Anfragen. Warte eine Minute und versuche es erneut.',
     siteError: '{site} hat einen Fehler gemeldet ({status}).', offline: '{site} ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
     engineFailed: 'Die Schach-Engine konnte nicht gestartet werden.', engineTimeout: 'Die Schach-Engine antwortet nicht mehr.',
+    ageMonths: 'Partien ab {n} Monaten', signIn: 'Anmelden', account: 'Konto',
+    shelf: 'Deine Schalen', close: 'Schließen', price: '2,99 US-$ im Monat',
+    perk1: 'Jeder geübte Patzer bleibt erhalten, in einem Regal voller Matcha-Schalen', perk2: 'Sieh sie Tage und Wochen später wieder, auf jedem Gerät', perk3: 'Bis zu 500 Partien auf einmal, auch jahrealte',
+    google: 'Weiter mit Google', either: 'oder', email: 'E-Mail-Adresse',
+    sendEmail: 'Anmeldelink per E-Mail', sent: 'Wir haben an {email} geschrieben. Öffne den Link in diesem Browser, oder gib den Code ein, falls einer dabei ist.', code: 'Code',
+    signedInAs: 'Angemeldet als {email}', signOut: 'Abmelden', soon: 'Pro ist noch nicht erhältlich. Bald geht es los.',
+    signInFailed: 'Das hat nicht geklappt. {error}', linkFailed: 'Dieser Anmeldelink hat nicht funktioniert. Nutze einen neuen, im selben Browser, in dem du ihn angefordert hast.', restoreFailed: 'Dein Konto ist nicht erreichbar. {error}',
+    saveFailed: 'Dein Fortschritt ist noch nicht gespeichert. Nach der nächsten Stellung wird es erneut versucht.', shelfFailed: 'Deine Schalen konnten nicht geladen werden. {error}', shelfEmpty: 'Dein Regal ist noch leer. Jeder geübte Patzer wird hier zu einer Schale.',
+    due: 'Wiederholung fällig', toShelf: 'Zurück zum Regal', doneFree: 'Du hast alle geübt. Geh zum Start und wähle weitere Partien.',
   },
   hi: {
     description: 'अपनी Chess.com और Lichess बाज़ियों की उन स्थितियों का अभ्यास करें जहाँ आपसे बड़ी गलती हुई।',
@@ -136,6 +163,15 @@ const TEXT = {
     noPlayer: '{site} पर “{name}” नाम का कोई खिलाड़ी नहीं है।', rateLimit: '{site} अनुरोध सीमित कर रहा है। एक मिनट रुककर फिर कोशिश करें।',
     siteError: '{site} ने त्रुटि लौटाई ({status})।', offline: '{site} से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।',
     engineFailed: 'शतरंज इंजन शुरू नहीं हो सका।', engineTimeout: 'शतरंज इंजन ने जवाब देना बंद कर दिया।',
+    ageMonths: '{n}+ महीने पुरानी', signIn: 'साइन इन', account: 'खाता',
+    shelf: 'आपके प्याले', close: 'बंद करें', price: '$2.99 प्रति माह',
+    perk1: 'अभ्यास की गई हर गलती माचा के प्यालों की शेल्फ़ पर सहेजी जाती है', perk2: 'उन्हें दिनों और हफ़्तों बाद फिर देखें, किसी भी डिवाइस पर', perk3: 'एक बार में 500 तक बाज़ियाँ, और बरसों पुरानी बाज़ियाँ भी',
+    google: 'Google से जारी रखें', either: 'या', email: 'ईमेल पता',
+    sendEmail: 'साइन-इन लिंक ईमेल करें', sent: 'हमने {email} पर ईमेल भेजा है। लिंक इसी ब्राउज़र में खोलें, या कोड हो तो उसे लिखें।', code: 'कोड',
+    signedInAs: '{email} के रूप में साइन इन', signOut: 'साइन आउट', soon: 'Pro अभी बिक्री पर नहीं है। जल्द आ रहा है।',
+    signInFailed: 'यह नहीं हो सका। {error}', linkFailed: 'यह साइन-इन लिंक काम नहीं आया। नया लिंक उसी ब्राउज़र में खोलें जहाँ आपने उसे माँगा था।', restoreFailed: 'आपके खाते से संपर्क नहीं हो सका। {error}',
+    saveFailed: 'आपकी प्रगति अभी सहेजी नहीं गई है। अगली स्थिति के बाद फिर कोशिश होगी।', shelfFailed: 'आपके प्याले लोड नहीं हो सके। {error}', shelfEmpty: 'आपकी शेल्फ़ अभी ख़ाली है। अभ्यास की गई हर गलती यहाँ एक प्याला बनती है।',
+    due: 'दोहराने का समय', toShelf: 'शेल्फ़ पर लौटें', doneFree: 'आपने इन सबका अभ्यास कर लिया है। शुरुआत पर लौटकर और बाज़ियाँ चुनें।',
   },
   ru: {
     description: 'Разбирайте позиции, в которых вы зевнули в своих партиях на Chess.com и Lichess.',
@@ -170,6 +206,15 @@ const TEXT = {
     noPlayer: 'На {site} нет игрока «{name}».', rateLimit: '{site} ограничивает запросы. Подождите минуту и попробуйте снова.',
     siteError: '{site} вернул ошибку ({status}).', offline: 'Не удалось связаться с {site}. Проверьте соединение и попробуйте снова.',
     engineFailed: 'Не удалось запустить шахматный движок.', engineTimeout: 'Шахматный движок перестал отвечать.',
+    ageMonths: 'Старше {n} месяцев', signIn: 'Войти', account: 'Аккаунт',
+    shelf: 'Ваши чаши', close: 'Закрыть', price: '2,99 $ в месяц',
+    perk1: 'Каждый разобранный зевок хранится на полке с чашами матча', perk2: 'Возвращайтесь к ним через дни и недели, с любого устройства', perk3: 'До 500 партий за раз, в том числе многолетней давности',
+    google: 'Войти через Google', either: 'или', email: 'Электронная почта',
+    sendEmail: 'Прислать ссылку для входа', sent: 'Мы написали на {email}. Откройте ссылку в этом браузере или введите код, если он есть в письме.', code: 'Код',
+    signedInAs: 'Вы вошли как {email}', signOut: 'Выйти', soon: 'Pro пока не продаётся. Скоро откроется.',
+    signInFailed: 'Не получилось. {error}', linkFailed: 'Эта ссылка для входа не сработала. Запросите новую и откройте её в том же браузере.', restoreFailed: 'Не удалось связаться с вашим аккаунтом. {error}',
+    saveFailed: 'Прогресс пока не сохранён. Попробуем снова после следующей позиции.', shelfFailed: 'Не удалось загрузить ваши чаши. {error}', shelfEmpty: 'Ваша полка пока пуста. Каждый разобранный зевок станет здесь чашей.',
+    due: 'Пора повторить', toShelf: 'Назад к полке', doneFree: 'Вы разобрали все позиции. Вернитесь в начало и выберите другие партии.',
   },
   it: {
     description: 'Allenati sulle posizioni in cui hai sbagliato nelle tue partite su Chess.com e Lichess.',
@@ -204,6 +249,15 @@ const TEXT = {
     noPlayer: 'Su {site} non c’è nessun giocatore chiamato “{name}”.', rateLimit: '{site} sta limitando le richieste. Aspetta un minuto e riprova.',
     siteError: '{site} ha restituito un errore ({status}).', offline: 'Impossibile raggiungere {site}. Controlla la connessione e riprova.',
     engineFailed: 'Impossibile avviare il motore scacchistico.', engineTimeout: 'Il motore scacchistico non risponde più.',
+    ageMonths: 'Partite di {n}+ mesi fa', signIn: 'Accedi', account: 'Account',
+    shelf: 'Le tue ciotole', close: 'Chiudi', price: '2,99 US$ al mese',
+    perk1: 'Conserva ogni errore su cui ti alleni, su uno scaffale di ciotole da matcha', perk2: 'Rivedili dopo giorni e settimane, su qualsiasi dispositivo', perk3: 'Fino a 500 partite alla volta, anche di anni fa',
+    google: 'Continua con Google', either: 'oppure', email: 'Indirizzo email',
+    sendEmail: 'Inviami un link di accesso', sent: 'Abbiamo scritto a {email}. Apri il link in questo browser, oppure inserisci il codice se presente.', code: 'Codice',
+    signedInAs: 'Accesso effettuato come {email}', signOut: 'Esci', soon: 'Pro non è ancora in vendita. Aprirà presto.',
+    signInFailed: 'Non ha funzionato. {error}', linkFailed: 'Quel link di accesso non ha funzionato. Usane uno nuovo, nello stesso browser in cui lo hai richiesto.', restoreFailed: 'Impossibile raggiungere il tuo account. {error}',
+    saveFailed: 'I tuoi progressi non sono ancora salvati. Si riproverà dopo la prossima posizione.', shelfFailed: 'Impossibile caricare le tue ciotole. {error}', shelfEmpty: 'Il tuo scaffale è ancora vuoto. Ogni errore su cui ti alleni diventa una ciotola qui.',
+    due: 'Da ripassare', toShelf: 'Torna allo scaffale', doneFree: 'Ti sei allenato su tutte. Torna all’inizio e scegli altre partite.',
   },
 };
 
@@ -236,6 +290,7 @@ export function translatePage() {
   for (const n of document.querySelectorAll('[data-t-label]')) {
     n.setAttribute('aria-label', t(n.dataset.tLabel));
     if (n.tagName === 'BUTTON') n.title = t(n.dataset.tLabel);
+    if (n.tagName === 'INPUT') n.placeholder = t(n.dataset.tLabel);
   }
 }
 
