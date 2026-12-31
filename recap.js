@@ -2,6 +2,7 @@
 // then the evaluation tips from what it was to what your move made it.
 import { formatEval } from './analysis.js';
 import { still } from './effects.js';
+import { t as text } from './i18n.js';
 
 const START = 1000; // let the opponent's move land on the board first
 const TICK = 900;
@@ -21,18 +22,18 @@ function slice(turn) {
 
 export function recap(p) {
   // A mate score would give the answer away.
-  const before = p.bestScore.mate === null ? formatEval(p.bestScore, p.color) : 'winning';
+  const before = p.bestScore.mate === null ? formatEval(p.bestScore, p.color) : text('winning');
   const after = formatEval(p.playedScore, p.color);
   const forWhite = win => inBar(p.color === 'w' ? win : 100 - win);
   const from = forWhite(p.bestWin), to = forWhite(p.playedWin);
   const timed = p.clock !== null;
-  const spent = timed ? `${p.spent.toFixed(p.spent < 10 ? 1 : 0)}s` : '';
+  const spent = timed ? p.spent.toFixed(p.spent < 10 ? 1 : 0) : '';
 
   const root = document.createElement('div');
   root.className = 'recap';
   root.setAttribute('role', 'img');
-  root.setAttribute('aria-label', (timed ? `You had ${time(p.clock)} left and spent ${spent}. ` : '') +
-    `Evaluation: ${before} before your move, ${after} after.`);
+  root.setAttribute('aria-label', (timed ? text('hadLeft', { clock: time(p.clock), time: spent }) + ' ' : '') +
+    text('evalWas', { before, after }));
   root.innerHTML = (timed ? `
     <div class="clock${p.low ? ' low' : ''}">
       <svg viewBox="0 0 40 40" width="52" height="52"><path class="case" d="M20 5V2M16.5 2h7"/><circle class="case" cx="20" cy="23" r="16"/>
@@ -41,7 +42,7 @@ export function recap(p) {
     </div>` : '') + `
     <div class="tip"><span class="was"></span><div class="scale"><i></i><u></u></div><b></b></div>`;
   const $ = q => root.querySelector(q);
-  if (timed) $('.clock span').textContent = `${spent} on this move`;
+  if (timed) $('.clock span').textContent = text('onMove', { time: spent });
   $('.was').textContent = before;
   $('.scale u').style.left = `${from}%`;
 

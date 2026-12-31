@@ -108,6 +108,14 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #error { position: absolute; top: calc(100% + 8px); margin: 0; padding: 8px 14px; color: var(--bad); }
 #matcha { position: fixed; top: 20px; right: 20px; box-shadow: 0 3px 12px rgb(60 45 20 / .22); }
 .matcha { display: inline-block; padding: 7px 14px; border-radius: 99px; background: var(--card); color: var(--ink); font-size: .875rem; text-decoration: none; }
+#lang { position: fixed; top: 20px; left: 20px; display: grid; place-items: center; width: 38px; min-height: 38px; padding: 0; border: 0; border-radius: 99px; box-shadow: 0 3px 12px rgb(60 45 20 / .22); }
+#lang:hover { color: var(--accent); }
+.play #lang { display: none; }
+#langs { position: fixed; inset: 66px auto auto 20px; margin: 0; padding: 6px; border: 0; border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(60 45 20 / .28); }
+#langs button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; text-align: left; }
+#langs button:hover { background: var(--bg); }
+#langs [aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+#langs svg { border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); }
 .matcha:hover { color: var(--accent); }
 @media (max-width: 800px) { #form { bottom: 80px; } }
 

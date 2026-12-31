@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // Thin UCI wrapper around the Stockfish WASM worker.
 const ENGINE_URL = new URL('./vendor/stockfish/stockfish-19-lite-single.js', import.meta.url);
 
@@ -9,7 +11,7 @@ export class Engine {
     this.queue = Promise.resolve();
     this.worker.onmessage = e => this.onLine?.(String(e.data));
     this.worker.onerror = e => {
-      this.dead = new Error('Stockfish failed: ' + (e.message || 'could not load the engine'));
+      this.dead = new Error(t('engineFailed'));
       this.fail?.(this.dead);
     };
     this.ready = this.run('uci', l => l === 'uciok');
@@ -22,7 +24,7 @@ export class Engine {
       if (this.dead) return reject(this.dead);
       const finish = (fn, v) => { clearTimeout(timer); this.onLine = this.fail = null; fn(v); };
       const timer = setTimeout(() => {
-        this.dead = new Error('Stockfish timed out');
+        this.dead = new Error(t('engineTimeout'));
         this.worker.terminate();
         finish(reject, this.dead);
       }, timeout);

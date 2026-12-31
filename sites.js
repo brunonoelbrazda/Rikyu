@@ -1,14 +1,16 @@
 // Where games come from. Both sites return games in the shape analysis.js expects
 // (chess.com's own format): newest first, at least `minDays` old.
 
+import { t } from './i18n.js';
+
 function check(response, site, username) {
-  if (response.status === 404) throw new Error(`${site} has no player called “${username}”.`);
-  if (response.status === 429) throw new Error(`${site} is rate-limiting requests. Wait a minute and try again.`);
-  if (!response.ok) throw new Error(`${site} returned an error (${response.status}).`);
+  if (response.status === 404) throw new Error(t('noPlayer', { site, name: username }));
+  if (response.status === 429) throw new Error(t('rateLimit', { site }));
+  if (!response.ok) throw new Error(t('siteError', { site, status: response.status }));
   return response;
 }
 
-const offline = site => () => { throw new Error(`Could not reach ${site}. Check your connection and try again.`); };
+const offline = site => () => { throw new Error(t('offline', { site })); };
 
 const chesscom = {
   label: 'Chess.com',
@@ -31,6 +33,8 @@ const chesscom = {
     const newest = Date.now() / 1000 - minDays * 86400;
     const games = [];
     for (const url of archives.reverse()) {
+      const [year, monthNumber] = url.split('/').slice(-2);
+      if (Date.UTC(year, monthNumber - 1) / 1000 > newest) continue; // the whole month is too recent
       const month = (await get(url)).games
         .filter(g => g.rules === 'chess' && g.pgn && g.end_time <= newest && (timeClass === 'all' || g.time_class === timeClass))
         .sort((a, b) => b.end_time - a.end_time);

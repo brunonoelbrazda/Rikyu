@@ -4,6 +4,7 @@ import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, ripple, settle, shake, washIn } from './effects.js';
 import { recap } from './recap.js';
+import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
 import { SITES, siteOf } from './sites.js';
 
 const $ = id => document.getElementById(id);
@@ -71,7 +72,7 @@ async function scan(name, source, filters, phase) {
   nextPuzzle(); // empty board while we wait
 
   const games = await source.fetchGames(name, filters);
-  if (!games.length) throw new Error('No matching games found. Try other settings.');
+  if (!games.length) throw new Error(t('noGames'));
 
   user = name.toLowerCase();
   account = source.accountKey(name);
@@ -97,9 +98,10 @@ async function scan(name, source, filters, phase) {
   $('bar').hidden = !todo.length;
   const report = () => {
     $('bar').value = done / todo.length;
-    const left = done >= 5 ? ` About ${Math.max(1, Math.round((Date.now() - started) / done * (todo.length - done) / 1000))}s left.` : '';
-    setStatus(`Analysed ${done} of ${todo.length} new games, ${puzzles().length} blunders so far.${left}` +
-      (current ? ' You can practise while this runs.' : ''));
+    const text = [t('progress', { done, total: todo.length, n: puzzles().length })];
+    if (done >= 5) text.push(t('left', { n: Math.max(1, Math.round((Date.now() - started) / done * (todo.length - done) / 1000)) }));
+    if (current) text.push(t('meanwhile'));
+    setStatus(text.join(' '));
     if (current) renderQueue();
   };
   const worker = async () => {
@@ -134,13 +136,13 @@ async function scan(name, source, filters, phase) {
     const n = Math.min(8, todo.length, Math.max(1, (navigator.hardwareConcurrency || 4) - 2));
     await Promise.all(Array.from({ length: n }, worker));
   }
-  if (!results.length) throw engineError || new Error('None of the games could be analysed.');
+  if (!results.length) throw engineError || new Error(t('noneAnalysed'));
 
   scanning = false;
   $('bar').hidden = true;
   const missing = games.length - results.length;
   // Quiet when all went well; the board and queue say the rest.
-  setStatus(missing ? `${missing} of ${games.length} games could not be analysed${engineError ? `: ${engineError.message}` : ''}.` : '', !!engineError);
+  setStatus(missing ? `${t('someFailed', { n: missing, total: games.length })} ${engineError?.message ?? ''}` : '', !!engineError);
   if (!current) nextPuzzle(); else renderQueue();
   renderStats();
 }
@@ -151,8 +153,6 @@ function setStatus(text, isError = false) {
 }
 
 // ---------- choosing puzzles ----------
-
-const OUTCOMES = { 1: 'winning', 0: 'equal', [-1]: 'losing' };
 
 const allBlunders = () => [...results.flatMap(r => r.puzzles), ...[...partial.values()].flat()];
 const wanted = p => phases.includes(p.phase) && changedOutcome(p);
@@ -183,7 +183,7 @@ function renderQueue() {
   const { due, fresh } = queue();
   const pending = current && !solved ? 1 : 0;
   const n = due.length + fresh.length - (pending && [...due, ...fresh].includes(current) ? 1 : 0);
-  $('queue').textContent = `${n} more in the queue` + (due.length ? `, ${due.length} due for review` : '') + '.';
+  $('queue').textContent = t(due.length ? 'queueDue' : 'queue', { n, due: due.length });
 }
 
 // ---------- the board ----------
@@ -200,10 +200,10 @@ function nextPuzzle() {
     // Keep whatever position is on the board, but lock it.
     board({ movable: { color: undefined }, drawable: { autoShapes: [] } });
     $('meta').textContent = $('context').textContent = $('queue').textContent = '';
-    $('prompt').textContent = scanning ? 'Looking for your blunders…' : 'Nothing to practise right now';
-    $('feedback').replaceChildren(el('p', scanning ? 'The next one will appear here as soon as it is found.'
-      : !puzzles().length ? `None of these games turned on a blunder${phases.length === 1 ? ` in the ${phases[0]}` : ''}. Well played! Go back to the start to try more games.`
-      : 'Come back tomorrow for reviews, or go back to the start and pick more games.'));
+    $('prompt').textContent = t(scanning ? 'looking' : 'nothing');
+    $('feedback').replaceChildren(el('p', scanning ? t('lookingMore')
+      : !puzzles().length ? phases.length === 1 ? t('noBlundersPart', { part: t(phases[0]) }) : t('noBlunders')
+      : t('comeBack')));
     $('actions').replaceChildren();
     // A session just finished is the one moment in the quiz to ask.
     if (!scanning && seen.size) {
@@ -217,15 +217,15 @@ function nextPuzzle() {
   current = p; failed = solved = false;
 
   const g = p.game, days = Math.floor((Date.now() / 1000 - g.end) / 86400);
-  const ago = days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
   const mine = p.color === 'w';
-  $('meta').textContent = `vs ${mine ? g.black : g.white} (${mine ? g.blackElo : g.whiteElo}), ${g.timeClass}, ${ago}` +
-    (reviews[p.id] ? '. Review' : '');
-  $('prompt').textContent = `${mine ? 'White' : 'Black'} to move. You went from ${OUTCOMES[outcome(p.bestScore)]} to ${OUTCOMES[outcome(p.playedScore)]} here. What should you have played?`;
+  $('meta').textContent = [t('versus', { name: mine ? g.black : g.white, rating: mine ? g.blackElo : g.whiteElo }), t(g.timeClass), daysAgo(Math.max(0, days))].join(', ') +
+    (reviews[p.id] ? `. ${t('review')}` : '');
+  $('prompt').textContent = [t(mine ? 'whiteMove' : 'blackMove'),
+    t(outcome(p.bestScore) < 1 ? 'equalLose' : outcome(p.playedScore) < 0 ? 'winLose' : 'winEqual'), t('question')].join(' ');
   $('context').replaceChildren(recap(p));
   $('feedback').replaceChildren();
   $('promo').hidden = true;
-  setActions(['Hint', hint], ['Show answer', () => { failed = true; reveal(null); }]);
+  setActions([t('hint'), hint], [t('show'), () => { failed = true; reveal(null); }]);
   renderQueue();
 
   // Show the opponent's last move being played, then hand over the board.
@@ -284,43 +284,43 @@ function onMove(from, to) {
   if (piece.type === 'p' && (to[1] === '8' || to[1] === '1')) {
     ground.set({ movable: { color: undefined } });
     $('promo').hidden = false;
-    $('promo').replaceChildren(...[['Queen', 'q'], ['Rook', 'r'], ['Bishop', 'b'], ['Knight', 'n']].map(([label, c]) =>
-      button(label, () => { $('promo').hidden = true; attempt(from + to + c); })));
+    $('promo').replaceChildren(...[['queen', 'q'], ['rook', 'r'], ['bishop', 'b'], ['knight', 'n']].map(([label, c]) =>
+      button(t(label), () => { $('promo').hidden = true; attempt(from + to + c); })));
   } else attempt(from + to);
 }
 
 async function attempt(uci) {
-  const p = current, t = token;
+  const p = current, turn = token;
   const san = new Chess(p.fen).move(toMove(uci)).san;
   const to = uci.slice(2, 4);
   const after = showMove(p.fen, uci);
   const bestScore = formatEval(p.bestScore, p.color);
 
-  if (uci === p.bestPv[0]) return reveal({ uci, text: `${san} is the best move (${bestScore}).` });
-  if (p.good.includes(uci)) return reveal({ uci, text: `${san} works (${formatEval(p.alternatives[p.good.indexOf(uci) - 1].score, p.color)}). The engine slightly prefers ${p.bestSan} (${bestScore}).` });
+  if (uci === p.bestPv[0]) return reveal({ uci, text: t('isBest', { san, score: bestScore }) });
+  if (p.good.includes(uci)) return reveal({ uci, text: t('works', { san, score: formatEval(p.alternatives[p.good.indexOf(uci) - 1].score, p.color), best: p.bestSan, bestScore }) });
 
   let verdict;
   if (uci === p.played) verdict = { win: p.playedWin, score: p.playedScore, reply: { pv: p.replyPv }, fen: after.fen() };
   else {
-    $('feedback').replaceChildren(el('p', `Checking ${san}…`));
+    $('feedback').replaceChildren(el('p', t('checking', { san })));
     $('actions').replaceChildren();
     ripple($('fx'), to, 'thinking', p.color);
     try {
       if (!helper || helper.dead) helper = new Engine();
       verdict = await judgeMove(helper, p.fen, uci);
     } catch (err) {
-      if (t !== token) return;
+      if (turn !== token) return;
       clearFx();
-      $('feedback').replaceChildren(el('p', `Could not check that move. ${err.message}`, 'bad'));
-      setActions(['Try again', retry], ['Show answer', () => { failed = true; reveal(null); }]);
+      $('feedback').replaceChildren(el('p', `${t('checkFailed')} ${err.message}`, 'bad'));
+      setActions([t('retry'), retry], [t('show'), () => { failed = true; reveal(null); }]);
       return;
     }
-    if (t !== token) return;
+    if (turn !== token) return;
   }
 
   const loss = p.bestWin - verdict.win;
-  const score = verdict.score ? formatEval(verdict.score, p.color) : 'checkmate';
-  if (loss <= CONFIG.okLoss) return reveal({ uci, text: `${san} works (${score}). The engine slightly prefers ${p.bestSan} (${bestScore}).` });
+  const score = verdict.score ? formatEval(verdict.score, p.color) : t('checkmate');
+  if (loss <= CONFIG.okLoss) return reveal({ uci, text: t('works', { san, score, best: p.bestSan, bestScore }) });
 
   failed = true;
   const close = loss < 12;
@@ -334,21 +334,20 @@ async function attempt(uci) {
     const reply = verdict.reply?.pv[0];
     if (reply) later(700, () => { showMove(verdict.fen, reply, 'wrong'); landing(reply.slice(2, 4)); });
   });
-  const nodes = [el('p', uci === p.played ? `${san} (${score}) is the blunder you played in the game.`
-    : close ? `${san} (${score}) is playable, but there is something better.` : `${san} (${score}) is not it.`, close ? 'warn' : 'bad')];
+  const nodes = [el('p', t(uci === p.played ? 'isBlunder' : close ? 'isClose' : 'isWrong', { san, score }), close ? 'warn' : 'bad')];
   if (!close && verdict.reply?.pv.length) {
-    nodes.push(line('It runs into', lineMoves(verdict.fen, verdict.reply.pv, 5)));
+    nodes.push(line(t('runsInto'), lineMoves(verdict.fen, verdict.reply.pv, 5)));
   }
   $('feedback').replaceChildren(...nodes);
-  setActions(['Try again', retry, true], ['Show answer', () => reveal(null)]);
+  setActions([t('retry'), retry, true], [t('show'), () => reveal(null)]);
 }
 
-function retry() { later(0, () => {}); clearFx(); $('feedback').replaceChildren(); showPuzzle(); setActions(['Hint', hint], ['Show answer', () => { failed = true; reveal(null); }]); }
+function retry() { later(0, () => {}); clearFx(); $('feedback').replaceChildren(); showPuzzle(); setActions([t('hint'), hint], [t('show'), () => { failed = true; reveal(null); }]); }
 
 function hint() {
   failed = true;
   board({ drawable: { autoShapes: [{ orig: current.bestPv[0].slice(0, 2), brush: 'green' }] } });
-  $('feedback').replaceChildren(el('p', 'Look at the circled piece.'));
+  $('feedback').replaceChildren(el('p', t('circled')));
 }
 
 function reveal(success) {
@@ -366,18 +365,18 @@ function reveal(success) {
     later(MOVE_MS + 100, () => { showMove(p.fen, p.bestPv[0], 'right'); landing(p.bestPv[0].slice(2, 4)); });
   }
 
-  const nodes = [el('p', success ? success.text : `The best move was ${p.bestSan} (${formatEval(p.bestScore, p.color)}).`, success ? 'good' : 'verdict')];
-  nodes.push(line(`Best: ${p.bestSan}, ${describe(p.bestScore)}`, lineMoves(p.fen, p.bestPv)));
-  if (p.alternatives.length) nodes.push(line('Also correct', p.alternatives.map((a, i) =>
+  const nodes = [el('p', success ? success.text : t('bestWas', { san: p.bestSan, score: formatEval(p.bestScore, p.color) }), success ? 'good' : 'verdict')];
+  nodes.push(line(t('best', { san: p.bestSan, ...describe(p.bestScore) }), lineMoves(p.fen, p.bestPv)));
+  if (p.alternatives.length) nodes.push(line(t('also'), p.alternatives.map((a, i) =>
     ({ ...lineMoves(p.fen, [p.good[i + 1]])[0], note: ` (${formatEval(a.score, p.color)})` }))));
-  nodes.push(line(`You played: ${p.playedSan}, ${describe(p.playedScore)}`, lineMoves(p.fen, [p.played, ...p.replyPv], 9)));
-  if (p.tags.length) nodes.push(el('p', `In the game: ${p.tags.join(', ')}.`));
+  nodes.push(line(t('played', { san: p.playedSan, ...describe(p.playedScore) }), lineMoves(p.fen, [p.played, ...p.replyPv], 9)));
+  if (p.tags.length) nodes.push(el('p', t('inGame', { tags: p.tags.map(tag => t(tag)).join(', ') })));
   const from = siteOf(p.game.url);
-  const link = Object.assign(el('a', `Open the game on ${from.label}`),
+  const link = Object.assign(el('a', t('openGame', { site: from.label })),
     { href: from.link(p.game.url, { username: user, color: p.color, ply: p.ply }), target: '_blank', rel: 'noopener' });
   const wrap = el('p', ''); wrap.append(link); nodes.push(wrap);
   $('feedback').replaceChildren(...nodes);
-  setActions(['Next position', nextPuzzle, true]);
+  setActions([t('next'), nextPuzzle, true]);
   renderQueue();
 }
 
@@ -395,17 +394,17 @@ function celebrate(uci) {
 function renderStats() {
   const all = puzzles();
   const sum = k => results.reduce((n, r) => n + phases.reduce((m, phase) => m + r.phases[phase][k], 0), 0);
-  const rows = phases.map(k => [k[0].toUpperCase() + k.slice(1), results.reduce((n, r) => n + r.phases[k].moves, 0), all.filter(p => p.phase === k).length]);
+  const rows = phases.map(k => [t(k), results.reduce((n, r) => n + r.phases[k].moves, 0), all.filter(p => p.phase === k).length]);
   if (sum('timed')) {
-    rows.push(['Under 15% of clock left', sum('low'), all.filter(p => p.low).length]);
-    rows.push(['More clock than that', sum('timed') - sum('low'), all.filter(p => p.clock !== null && !p.low).length]);
+    rows.push([t('lowClock'), sum('low'), all.filter(p => p.low).length]);
+    rows.push([t('moreClock'), sum('timed') - sum('low'), all.filter(p => p.clock !== null && !p.low).length]);
   }
   const table = document.createElement('table');
   const add = (cells, tag) => { const tr = document.createElement('tr'); tr.append(...cells.map(c => el(tag, String(c)))); table.append(tr); };
-  add(['', 'Your moves', 'Blunders', 'Per 100 moves'], 'th');
+  add(['', t('yourMoves'), t('blunders'), t('per100')], 'th');
   for (const [label, moves, n] of rows) add([label, moves, n, moves ? (100 * n / moves).toFixed(1) : '–'], 'td');
-  $('stats').replaceChildren(el('summary', 'Where you blunder'), table,
-    el('p', `Only blunders that changed the likely result are counted: from winning to equal or losing, or from equal to losing. Beyond 2 pawns either way counts as winning or losing. The first ${CONFIG.skipMoves} moves of each game are skipped.`));
+  $('stats').replaceChildren(el('summary', t('statsTitle')), table,
+    el('p', t('statsNote', { n: CONFIG.skipMoves })));
   $('stats').hidden = false;
 }
 
@@ -435,9 +434,26 @@ function line(label, moves) {
   return p;
 }
 function describe(score) {
-  const side = { 1: 'you are winning', 0: 'roughly equal', [-1]: 'you are losing' }[outcome(score)];
-  return `${formatEval(score, current.color)}, ${side}`;
+  return { score: formatEval(score, current.color), side: t({ 1: 'sideWin', 0: 'sideEqual', [-1]: 'sideLose' }[outcome(score)]) };
 }
+
+// ---------- start screen ----------
+
+translatePage();
+for (const [code, [name, flag]] of Object.entries(LANGUAGES)) {
+  const b = button(name, () => {
+    setLanguage(code);
+    showLanguage();
+    showSite();
+    $('error').hidden = true;
+    $('langs').hidePopover();
+  });
+  b.lang = b.value = code;
+  b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true">${flag}</svg>`);
+  $('langs').append(b);
+}
+function showLanguage() { for (const b of $('langs').children) b.setAttribute('aria-pressed', b.value === lang); }
+showLanguage();
 
 const saved = store.get(SETTINGS, {});
 // One remembered name per site. Earlier versions only knew chess.com.
@@ -445,7 +461,7 @@ const names = saved.names ?? { chesscom: saved.username ?? store.get('bt:setting
 const site = () => document.querySelector('[name=site]:checked').value;
 function showSite() {
   $('username').value = names[site()] ?? '';
-  $('username').placeholder = `${SITES[site()].label} username`;
+  $('username').placeholder = t('username', { site: SITES[site()].label });
   $('username').setAttribute('aria-label', $('username').placeholder);
 }
 $('site').addEventListener('change', () => { $('error').hidden = true; showSite(); });
