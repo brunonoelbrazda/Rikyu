@@ -1,7 +1,7 @@
 import { Chess } from './vendor/chess.js';
 import { Chessground } from './vendor/chessground.min.js';
 import { Engine } from './engine.js';
-import { CONFIG, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
+import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, ripple, settle, shake, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { SITES, siteOf } from './sites.js';
@@ -23,6 +23,7 @@ let results = [];     // analysed games of the current scan
 let older = [];       // blunders from games saved by earlier scans, for reviews only
 let partial = new Map(); // game uuid -> blunders found so far in a game still being analysed
 let scanning = false;
+let phases = PHASES;  // parts of the game to practise
 let reviews = {};     // puzzle id -> {box, due, tries, wins}
 let current = null;   // puzzle on the board
 let failed = false;   // any wrong try, hint or reveal on the current puzzle
@@ -46,12 +47,12 @@ $('form').addEventListener('submit', async e => {
   const name = $('username').value.trim();
   if (!name) return;
   names[site()] = name;
-  const settings = { site: site(), names, count: $('count').value, timeClass: $('timeClass').value, age: $('age').value };
+  const settings = { site: site(), names, count: $('count').value, timeClass: $('timeClass').value, age: $('age').value, phase: $('phase').value };
   store.set(SETTINGS, settings);
   $('error').hidden = true;
   show('play');
   try {
-    await scan(name, SITES[settings.site], { count: +settings.count, timeClass: settings.timeClass, minDays: +settings.age });
+    await scan(name, SITES[settings.site], { count: +settings.count, timeClass: settings.timeClass, minDays: +settings.age }, settings.phase);
   } catch (err) {
     $('error').textContent = err.message;
     $('error').hidden = false;
@@ -61,7 +62,8 @@ $('form').addEventListener('submit', async e => {
 
 function show(view) { document.body.className = view; }
 
-async function scan(name, source, filters) {
+async function scan(name, source, filters, phase) {
+  phases = phase === 'all' ? PHASES : [phase];
   results = []; older = []; partial = new Map(); seen = new Set(); reviews = {};
   $('stats').hidden = $('bar').hidden = true;
   scanning = true;
@@ -75,15 +77,17 @@ async function scan(name, source, filters) {
   account = source.accountKey(name);
   reviews = store.get(`bt:reviews:${account}`, {});
   const todo = [];
-  for (const g of games) {
-    const saved = store.get(gameKey(account, g));
-    if (saved?.v === CONFIG.version) results.push(saved); else todo.push(g);
+  for (const game of games) {
+    const saved = store.get(gameKey(account, game));
+    const known = saved?.v === CONFIG.version ? saved : { v: CONFIG.version, phases: {}, puzzles: [] };
+    const missing = phases.filter(k => !known.phases[k]);
+    if (missing.length) todo.push({ game, known, missing }); else results.push(known);
   }
 
   const chosen = new Set(games.map(g => gameKey(account, g)));
   older = Object.keys(localStorage)
     .filter(k => k.startsWith(`bt:game:${account}:`) && !chosen.has(k))
-    .map(k => store.get(k)).filter(r => r?.v === CONFIG.version).flatMap(r => r.puzzles).filter(changedOutcome);
+    .map(k => store.get(k)).filter(r => r?.v >= 2).flatMap(r => r.puzzles).filter(wanted); // version 2 blunders are still good to review
 
   scanning = todo.length > 0;
   nextPuzzle(); // from games analysed earlier, if any
@@ -102,14 +106,15 @@ async function scan(name, source, filters) {
     const engine = new Engine();
     try {
       while (todo.length > next) {
-        const game = todo[next++];
+        const { game, known, missing } = todo[next++];
         try {
-          partial.set(game.uuid, []);
-          const r = await analyseGame(engine, game, user, p => {
+          partial.set(game.uuid, [...known.puzzles]);
+          const found = await analyseGame(engine, game, user, missing, p => {
             partial.get(game.uuid).push(p);
             if (!current) nextPuzzle();
             report();
           });
+          const r = { v: CONFIG.version, phases: { ...known.phases, ...found.phases }, puzzles: [...known.puzzles, ...found.puzzles] };
           partial.delete(game.uuid);
           results.push(r);
           try { store.set(gameKey(account, game), r); } catch { /* storage full: still usable this session */ }
@@ -150,7 +155,8 @@ function setStatus(text, isError = false) {
 const OUTCOMES = { 1: 'winning', 0: 'equal', [-1]: 'losing' };
 
 const allBlunders = () => [...results.flatMap(r => r.puzzles), ...[...partial.values()].flat()];
-const puzzles = () => allBlunders().filter(changedOutcome);
+const wanted = p => phases.includes(p.phase) && changedOutcome(p);
+const puzzles = () => allBlunders().filter(wanted);
 
 function queue() {
   const now = Date.now();
@@ -196,7 +202,7 @@ function nextPuzzle() {
     $('meta').textContent = $('context').textContent = $('queue').textContent = '';
     $('prompt').textContent = scanning ? 'Looking for your blunders…' : 'Nothing to practise right now';
     $('feedback').replaceChildren(el('p', scanning ? 'The next one will appear here as soon as it is found.'
-      : !puzzles().length ? 'None of these games turned on a blunder. Well played! Go back to the start to try more games.'
+      : !puzzles().length ? `None of these games turned on a blunder${phases.length === 1 ? ` in the ${phases[0]}` : ''}. Well played! Go back to the start to try more games.`
       : 'Come back tomorrow for reviews, or go back to the start and pick more games.'));
     $('actions').replaceChildren();
     // A session just finished is the one moment in the quiz to ask.
@@ -388,8 +394,8 @@ function celebrate(uci) {
 
 function renderStats() {
   const all = puzzles();
-  const sum = k => results.reduce((n, r) => n + r.moves[k], 0);
-  const rows = ['opening', 'middlegame', 'endgame'].map(k => [k[0].toUpperCase() + k.slice(1), sum(k), all.filter(p => p.phase === k).length]);
+  const sum = k => results.reduce((n, r) => n + phases.reduce((m, phase) => m + r.phases[phase][k], 0), 0);
+  const rows = phases.map(k => [k[0].toUpperCase() + k.slice(1), results.reduce((n, r) => n + r.phases[k].moves, 0), all.filter(p => p.phase === k).length]);
   if (sum('timed')) {
     rows.push(['Under 15% of clock left', sum('low'), all.filter(p => p.low).length]);
     rows.push(['More clock than that', sum('timed') - sum('low'), all.filter(p => p.clock !== null && !p.low).length]);
@@ -399,7 +405,7 @@ function renderStats() {
   add(['', 'Your moves', 'Blunders', 'Per 100 moves'], 'th');
   for (const [label, moves, n] of rows) add([label, moves, n, moves ? (100 * n / moves).toFixed(1) : '–'], 'td');
   $('stats').replaceChildren(el('summary', 'Where you blunder'), table,
-    el('p', 'Only blunders that changed the likely result are counted: from winning to equal or losing, or from equal to losing. Beyond 2 pawns either way counts as winning or losing.'));
+    el('p', `Only blunders that changed the likely result are counted: from winning to equal or losing, or from equal to losing. Beyond 2 pawns either way counts as winning or losing. The first ${CONFIG.skipMoves} moves of each game are skipped.`));
   $('stats').hidden = false;
 }
 
@@ -445,4 +451,4 @@ function showSite() {
 $('site').addEventListener('change', () => { $('error').hidden = true; showSite(); });
 if (SITES[saved.site]) document.querySelector(`[name=site][value=${saved.site}]`).checked = true;
 showSite();
-for (const k of ['count', 'timeClass', 'age']) if (saved[k] !== undefined) $(k).value = saved[k];
+for (const k of ['count', 'timeClass', 'age', 'phase']) if (saved[k] !== undefined) $(k).value = saved[k];

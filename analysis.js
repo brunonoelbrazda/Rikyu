@@ -2,10 +2,16 @@
 import { Chess } from './vendor/chess.js';
 
 export const CONFIG = {
-  version: 2,          // bump to invalidate saved analysis
-  scanNodes: 100_000,  // quick look at every position
-  checkNodes: 1_000_000, // careful second look at suspected blunders
-  scanDrop: 14,        // win-% lost to become a suspect
+  version: 3,          // bump to invalidate saved analysis
+  skipMoves: 5,        // opening moves that are not analysed
+  openingMoves: 15,    // the opening is moves 1 to 15
+  endgamePieces: 6,    // from this many queens, rooks, bishops and knights in total, it is an endgame
+  // Three looks, each at fewer positions: every position, then possible mistakes, then likely blunders.
+  glanceNodes: 10_000,
+  glanceDrop: 8,       // win-% lost to deserve a second look
+  scanNodes: 100_000,
+  scanDrop: 14,        // win-% lost to deserve the careful look
+  checkNodes: 1_000_000,
   blunderDrop: 20,     // win-% lost, after the careful look, to count as a blunder
   decided: 200,        // centipawns: beyond this the game counts as winning or losing, within it drawish
   okLoss: 5,           // a move losing no more than this is a correct answer
@@ -70,11 +76,20 @@ export function lineMoves(fen, pv, max = 8) {
   return out;
 }
 
-function phaseOf(fen) {
-  const pieces = (fen.split(' ')[0].match(/[nbrq]/gi) || []).length;
-  if (pieces <= 6) return 'endgame';
-  return +fen.split(' ')[5] <= 10 ? 'opening' : 'middlegame';
+export const PHASES = ['opening', 'middlegame', 'endgame'];
+
+// The phase each move is played in. Once an endgame, always an endgame, even after a promotion.
+function phasesOf(moves) {
+  let endgame = false;
+  return moves.map((m, i) => {
+    if (i < CONFIG.openingMoves * 2) return 'opening';
+    endgame ||= (m.before.split(' ')[0].match(/[nbrq]/gi) || []).length <= CONFIG.endgamePieces;
+    return endgame ? 'endgame' : 'middlegame';
+  });
 }
+
+// Could a swing between these win-% values change the likely result? Generous, as they come from quick looks.
+const mayMatter = (before, after) => before > 22 && after < 78;
 
 function clocks(pgn, timeControl) {
   const tc = timeControl.match(/^(\d+)(?:\+(\d+))?$/);
@@ -89,36 +104,47 @@ function clocks(pgn, timeControl) {
   };
 }
 
-// `onPuzzle` is called as soon as each blunder is confirmed, before the game is finished.
-export async function analyseGame(engine, game, username, onPuzzle) {
+// Analyses the given phases of a game. `onPuzzle` is called as soon as each blunder is
+// confirmed, before the game is finished.
+export async function analyseGame(engine, game, username, phases = PHASES, onPuzzle) {
   const chess = new Chess();
   chess.loadPgn(game.pgn);
   const moves = chess.history({ verbose: true });
   const me = game.white.username.toLowerCase() === username.toLowerCase() ? 'w' : 'b';
   const clockAt = clocks(game.pgn, game.time_control);
-  const result = { v: CONFIG.version, moves: { opening: 0, middlegame: 0, endgame: 0, low: 0, timed: 0 }, puzzles: [] };
-  if (!moves.length) return result;
+  const phaseAt = phasesOf(moves);
+  const result = { v: CONFIG.version, phases: {}, puzzles: [] };
+  for (const phase of phases) result.phases[phase] = { moves: 0, timed: 0, low: 0 };
 
   await engine.newGame();
 
-  // Quick look: white's win-% in every position. Last to first, so the hash table already
-  // knows what is coming when we reach the move that caused it.
-  const fens = [moves[0].before, ...moves.map(m => m.after)];
-  const white = [];
-  for (let i = fens.length - 1; i >= 0; i--) {
-    const end = terminalPct(new Chess(fens[i]));
-    const pct = end ?? winPct((await engine.search(fens[i], { nodes: CONFIG.scanNodes }))[0]);
-    white[i] = fens[i].split(' ')[1] === 'w' ? pct : 100 - pct;
+  // My win-% in position i (before move i), looked up once per search effort.
+  const seen = new Map();
+  const myWin = async (i, nodes) => {
+    const key = `${i}:${nodes}`;
+    if (!seen.has(key)) {
+      const fen = i < moves.length ? moves[i].before : moves[i - 1].after;
+      const pct = terminalPct(new Chess(fen)) ?? winPct((await engine.search(fen, { nodes }))[0]);
+      seen.set(key, fen.split(' ')[1] === me ? pct : 100 - pct);
+    }
+    return seen.get(key);
+  };
 
-    const m = moves[i];
-    if (m?.color !== me) continue;
-    const phase = phaseOf(m.before);
+  // Last move to first, so the engine's memory already knows what is coming when we
+  // reach the move that caused it.
+  for (let i = moves.length - 1; i >= CONFIG.skipMoves * 2; i--) {
+    const m = moves[i], phase = phaseAt[i], count = result.phases[phase];
+    if (m.color !== me || !count) continue;
     const time = clockAt?.(i) ?? {};
-    result.moves[phase]++;
-    if (time.clock !== undefined) { result.moves.timed++; if (time.low) result.moves.low++; }
+    count.moves++;
+    if (time.clock !== undefined) { count.timed++; if (time.low) count.low++; }
 
-    const drop = me === 'w' ? white[i] - white[i + 1] : white[i + 1] - white[i];
-    if (drop < CONFIG.scanDrop) continue;
+    const suspicious = async (nodes, drop) => {
+      const after = await myWin(i + 1, nodes), before = await myWin(i, nodes);
+      return before - after >= drop && mayMatter(before, after);
+    };
+    if (!await suspicious(CONFIG.glanceNodes, CONFIG.glanceDrop)) continue;
+    if (!await suspicious(CONFIG.scanNodes, CONFIG.scanDrop)) continue;
 
     // Careful look: confirm with a deeper search, and find every acceptable answer.
     const played = m.from + m.to + (m.promotion || '');
