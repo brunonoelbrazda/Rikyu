@@ -18,6 +18,6 @@ Analysis and review progress are saved in the browser's localStorage, per browse
 
 ## Putting it online
 
-Upload the folder to any static host over HTTPS; there is nothing to build. `serve.py`, `start.command`, `README.md` and `landing.jpeg` can be left out. Without `serve.py` there is no relay, so Chess.com games only load if Chess.com accepts requests from the visitor's browser. Lichess needs no relay.
+On Vercel, run `vercel deploy --prod`; there is nothing to build. `api/chesscom.mjs` stands in for the relay in `serve.py`. Any other static host works too, but without a relay Chess.com games only load if Chess.com accepts requests from the visitor's browser. Lichess never needs one.
 
 Third-party code in `vendor/`: Stockfish.js and chessground (GPL-3.0), chess.js (BSD-2-Clause). The site icons are from Simple Icons (CC0); the logos belong to Chess.com and Lichess.

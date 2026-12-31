@@ -1,6 +1,5 @@
 // Where games come from. Both sites return games in the shape analysis.js expects
 // (chess.com's own format): newest first, at least `minDays` old.
-const LOCAL = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
 
 function check(response, site, username) {
   if (response.status === 404) throw new Error(`${site} has no player called “${username}”.`);
@@ -19,8 +18,12 @@ const chesscom = {
   // Months are fetched one at a time: chess.com refuses parallel requests.
   async fetchGames(username, { count, timeClass, minDays }) {
     const get = async url => {
-      // Cloudflare sometimes refuses browsers. serve.py can then fetch it for us, but only locally.
-      const relay = () => LOCAL ? fetch(url.replace('https://api.chess.com', './chesscom')) : Promise.reject();
+      // Cloudflare sometimes refuses browsers. serve.py or api/chesscom.mjs then fetches it for us.
+      // A host without either answers with an HTML page, which must not pass for "no such player".
+      const relay = async () => {
+        const r = await fetch(url.replace('https://api.chess.com', './chesscom'));
+        return r.headers.get('content-type')?.includes('json') ? r : Promise.reject();
+      };
       const response = await fetch(url).catch(relay).catch(offline('Chess.com'));
       return check(response, 'Chess.com', username).json();
     };

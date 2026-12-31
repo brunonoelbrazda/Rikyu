@@ -47,7 +47,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
   max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0;
   background: #d9cba4 url("landing.webp") 78% center / cover no-repeat;
 }
-#form { position: fixed; left: 7vw; bottom: 11vh; width: min(440px, calc(100vw - 32px)); }
+#form { position: fixed; left: 50%; translate: -50% 0; bottom: 11vh; width: min(440px, calc(100vw - 32px)); }
 #bar-row, #settings, #error { background: var(--card); border-radius: 12px; box-shadow: 0 6px 24px rgb(60 45 20 / .28); }
 #bar-row { display: flex; gap: 8px; padding: 8px; }
 #username { flex: 1; min-width: 0; }
@@ -61,7 +61,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #settings { position: absolute; bottom: calc(100% + 10px); width: 100%; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #settings label:last-child { grid-column: 1 / -1; }
 #error { position: absolute; top: calc(100% + 8px); margin: 0; padding: 8px 14px; color: var(--bad); }
-@media (max-width: 800px) { #form { left: 16px; bottom: 80px; } }
+@media (max-width: 800px) { #form { bottom: 80px; } }
 
 /* Board effects */
 #board-wrap { position: relative; }
