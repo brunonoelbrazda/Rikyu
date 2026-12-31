@@ -25,10 +25,14 @@ main { display: grid; grid-template-columns: minmax(0, 600px) minmax(260px, 1fr)
 #panel > *, #panel > div > * { margin: 0 0 14px; }
 #meta, #context, #queue, #legend, #status { color: var(--muted); font-size: .9rem; }
 #feedback p { margin: 0 0 10px; }
-#feedback .good, #feedback .warn, #feedback .bad { font-weight: 600; font-size: 1.1rem; }
+#feedback .good, #feedback .warn, #feedback .bad, #feedback .verdict { font-weight: 600; font-size: 1.1rem; }
 .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 .line { font-variant-numeric: tabular-nums; }
 .line small { display: block; color: var(--muted); }
+.line span { white-space: nowrap; }
+.move { display: inline; min-height: 0; padding: 2px 3px; margin: 0 -2px; border: 0; border-radius: 4px; background: none; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.move:hover { color: var(--accent); }
+.move.shown { background: var(--accent); color: var(--on-accent); text-decoration: none; }
 #actions, #promo { display: flex; flex-wrap: wrap; gap: 8px; }
 a { color: var(--accent); }
 summary { cursor: pointer; }
@@ -38,7 +42,9 @@ th:first-child, td:first-child { text-align: left; }
 th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #stats p { color: var(--muted); font-size: .9rem; max-width: 65ch; }
 @media (max-width: 800px) {
-  main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  main { display: block; }
+  #board-wrap { margin-bottom: 14px; }
+  .move { padding: 5px 4px; }
   /* Buttons sit right under the board, always in the same place. */
   #panel { display: flex; flex-direction: column; }
   #promo { order: -2; }
@@ -46,6 +52,11 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
   #actions button, #promo button { flex: 1; }
   /* Once there is feedback, bring it up by dropping the background details. */
   #panel:has(#feedback:not(:empty)) :is(#meta, #context) { display: none; }
+}
+
+/* On phones the board stays put, so tapped moves are seen being played. */
+@media (max-width: 800px) and (max-aspect-ratio: 3/4) {
+  main #board-wrap { position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 0 0 8px var(--bg); }
 }
 
 /* Start screen */

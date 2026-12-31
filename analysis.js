@@ -57,16 +57,17 @@ export async function judgeMove(engine, fen, uci, nodes = CONFIG.checkNodes) {
 
 export const toMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
-export function sanLine(fen, pv, max = 8) {
+// The moves of an engine line, each with the position it is played in: [{number, san, uci, fen}].
+export function lineMoves(fen, pv, max = 8) {
   const chess = new Chess(fen);
   const out = [];
   for (const uci of pv.slice(0, max)) {
-    const n = chess.moveNumber(), white = chess.turn() === 'w';
+    const before = chess.fen(), n = chess.moveNumber(), white = chess.turn() === 'w';
     let m;
     try { m = chess.move(toMove(uci)); } catch { break; }
-    out.push((white ? `${n}. ` : out.length ? '' : `${n}… `) + m.san);
+    out.push({ number: white ? `${n}. ` : out.length ? '' : `${n}… `, san: m.san, uci, fen: before });
   }
-  return out.join(' ');
+  return out;
 }
 
 function phaseOf(fen) {

@@ -51,6 +51,7 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--no-open"]
     port = int(args[0]) if args else 8321
+    ThreadingHTTPServer.request_queue_size = 64  # the default of 5 can drop files while a page loads
     server = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(Path(__file__).parent)))
     print(f"Blunder Trainer is running at http://localhost:{port} (Ctrl-C to stop)")
     if "--no-open" not in sys.argv:

@@ -1,7 +1,7 @@
 import { Chess } from './vendor/chess.js';
 import { Chessground } from './vendor/chessground.min.js';
 import { Engine } from './engine.js';
-import { CONFIG, analyseGame, changedOutcome, formatEval, judgeMove, outcome, sanLine, toMove } from './analysis.js';
+import { CONFIG, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, ripple, settle, shake, washIn } from './effects.js';
 import { SITES, siteOf } from './sites.js';
 
@@ -248,7 +248,8 @@ function showMove(fen, uci, tone) {
   after.move(toMove(uci));
   const squares = [uci.slice(0, 2), uci.slice(2, 4)];
   board({
-    fen: after.fen(), lastMove: squares, check: after.inCheck(), movable: { color: undefined },
+    // chessground marks the king of whoever's turn it is.
+    fen: after.fen(), lastMove: squares, turnColor: after.turn() === 'w' ? 'white' : 'black', check: after.inCheck(), movable: { color: undefined },
     ...PLAIN, highlight: { custom: new Map(tone ? squares.map(s => [s, tone]) : []) },
   });
   return after;
@@ -289,9 +290,10 @@ async function attempt(uci) {
   const san = new Chess(p.fen).move(toMove(uci)).san;
   const to = uci.slice(2, 4);
   const after = showMove(p.fen, uci);
+  const bestScore = formatEval(p.bestScore, p.color);
 
-  if (uci === p.bestPv[0]) return reveal({ uci, text: `${san} is the best move.` });
-  if (p.good.includes(uci)) return reveal({ uci, text: `${san} works. The engine slightly prefers ${p.bestSan}.` });
+  if (uci === p.bestPv[0]) return reveal({ uci, text: `${san} is the best move (${bestScore}).` });
+  if (p.good.includes(uci)) return reveal({ uci, text: `${san} works (${formatEval(p.alternatives[p.good.indexOf(uci) - 1].score, p.color)}). The engine slightly prefers ${p.bestSan} (${bestScore}).` });
 
   let verdict;
   if (uci === p.played) verdict = { win: p.playedWin, score: p.playedScore, reply: { pv: p.replyPv }, fen: after.fen() };
@@ -314,7 +316,7 @@ async function attempt(uci) {
 
   const loss = p.bestWin - verdict.win;
   const score = verdict.score ? formatEval(verdict.score, p.color) : 'checkmate';
-  if (loss <= CONFIG.okLoss) return reveal({ uci, text: `${san} (${score}) works. The engine slightly prefers ${p.bestSan}.` });
+  if (loss <= CONFIG.okLoss) return reveal({ uci, text: `${san} works (${score}). The engine slightly prefers ${p.bestSan} (${bestScore}).` });
 
   failed = true;
   const close = loss < 12;
@@ -331,7 +333,7 @@ async function attempt(uci) {
   const nodes = [el('p', uci === p.played ? `${san} (${score}) is the blunder you played in the game.`
     : close ? `${san} (${score}) is playable, but there is something better.` : `${san} (${score}) is not it.`, close ? 'warn' : 'bad')];
   if (!close && verdict.reply?.pv.length) {
-    nodes.push(line('It runs into', sanLine(verdict.fen, verdict.reply.pv, 5)));
+    nodes.push(line('It runs into', lineMoves(verdict.fen, verdict.reply.pv, 5)));
   }
   $('feedback').replaceChildren(...nodes);
   setActions(['Try again', retry, true], ['Show answer', () => reveal(null)]);
@@ -355,16 +357,15 @@ function reveal(success) {
   if (success) celebrate(success.uci);
   else {
     // Back to the position, then play the answer. Either way the right move stays on the board.
-    board({ fen: p.fen, lastMove: p.prev ?? undefined, check: new Chess(p.fen).inCheck(), movable: { color: undefined }, ...PLAIN });
+    board({ fen: p.fen, lastMove: p.prev ?? undefined, turnColor: p.color === 'w' ? 'white' : 'black', check: new Chess(p.fen).inCheck(), movable: { color: undefined }, ...PLAIN });
     later(MOVE_MS + 100, () => { showMove(p.fen, p.bestPv[0], 'right'); landing(p.bestPv[0].slice(2, 4)); });
   }
 
-  const afterPlayed = new Chess(p.fen);
-  afterPlayed.move(toMove(p.played));
-  const nodes = [el('p', success ? success.text : `The best move was ${p.bestSan}.`, success ? 'good' : '')];
-  nodes.push(line(`Best: ${p.bestSan}, ${describe(p.bestScore)}`, sanLine(p.fen, p.bestPv)));
-  if (p.alternatives.length) nodes.push(line('Also correct', p.alternatives.map(a => `${a.san} (${formatEval(a.score, p.color)})`).join(', ')));
-  nodes.push(line(`You played: ${p.playedSan}, ${describe(p.playedScore)}`, p.replyPv.length ? sanLine(afterPlayed.fen(), p.replyPv) : ''));
+  const nodes = [el('p', success ? success.text : `The best move was ${p.bestSan} (${formatEval(p.bestScore, p.color)}).`, success ? 'good' : 'verdict')];
+  nodes.push(line(`Best: ${p.bestSan}, ${describe(p.bestScore)}`, lineMoves(p.fen, p.bestPv)));
+  if (p.alternatives.length) nodes.push(line('Also correct', p.alternatives.map((a, i) =>
+    ({ ...lineMoves(p.fen, [p.good[i + 1]])[0], note: ` (${formatEval(a.score, p.color)})` }))));
+  nodes.push(line(`You played: ${p.playedSan}, ${describe(p.playedScore)}`, lineMoves(p.fen, [p.played, ...p.replyPv], 9)));
   if (p.tags.length) nodes.push(el('p', `In the game: ${p.tags.join(', ')}.`));
   const from = siteOf(p.game.url);
   const link = Object.assign(el('a', `Open the game on ${from.label}`),
@@ -409,7 +410,26 @@ function renderStats() {
 function el(tag, text, cls) { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; }
 function button(label, fn, primary) { const b = el('button', label, primary ? 'primary' : ''); b.type = 'button'; b.onclick = fn; return b; }
 function setActions(...list) { $('actions').replaceChildren(...list.map(a => button(...a))); }
-function line(label, moves) { const p = el('p', '', 'line'); p.append(el('small', label), moves); return p; }
+// A labelled line of moves. Clicking one shows it being played on the board.
+function line(label, moves) {
+  const p = el('p', '', 'line');
+  p.append(el('small', label));
+  for (const { number, san, uci, fen, note = '' } of moves) {
+    const move = button(san, () => {
+      later(0, () => {});
+      clearFx();
+      document.querySelector('.move.shown')?.classList.remove('shown');
+      move.classList.add('shown');
+      showMove(fen, uci);
+      landing(uci.slice(2, 4));
+    });
+    move.className = 'move';
+    const group = el('span', number);
+    group.append(move, note);
+    p.append(group, ' ');
+  }
+  return p;
+}
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function describe(score) {
   const side = { 1: 'you are winning', 0: 'roughly equal', [-1]: 'you are losing' }[outcome(score)];
