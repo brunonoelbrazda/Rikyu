@@ -92,7 +92,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
   max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0;
   background: #d9cba4 url("landing.webp") 78% center / cover no-repeat;
 }
-body:not(.home) #quotes { display: none; }
+body:not(.home) :is(#quotes, #privacy) { display: none; }
 #form { position: fixed; left: 50%; translate: -50% 0; bottom: max(11vh, 76px); width: min(460px, calc(100vw - 32px)); padding: 16px; }
 #form h1 { margin: 0; font-size: 1.3rem; line-height: 1.25; text-align: center; text-wrap: balance; }
 #about { margin: 4px 0 14px; color: var(--muted); font-size: .95rem; line-height: 1.4; text-align: center; text-wrap: balance; }
@@ -116,6 +116,7 @@ body:not(.home) #quotes { display: none; }
 #quotes svg { color: #e9dfc3; }
 #quotes cite { color: #cbdc9c; font-style: normal; }
 #quotes:hover ul { animation-play-state: paused; }
+#privacy { position: fixed; right: 0; bottom: 0; padding: 11px 20px 11px 34px; background: linear-gradient(90deg, #46592b00, #46592b 24px); color: #f6f1de; font-size: .9rem; }
 @keyframes drift { to { transform: translateX(-100%); } }
 #matcha { position: fixed; top: 20px; right: 20px; box-shadow: 0 3px 12px rgb(60 45 20 / .22); }
 .matcha { display: inline-block; padding: 7px 14px; border-radius: 99px; background: var(--card); color: var(--ink); font-size: .875rem; text-decoration: none; }
@@ -143,6 +144,12 @@ body:not(.home) #quotes { display: none; }
 .pour .tea::before, .pour .foam::before { left: 0; }
 @keyframes whisk { from { transform: translateX(-26px) rotate(7deg); } to { transform: translateX(26px) rotate(-7deg); } }
 @keyframes froth { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+
+/* Plain text pages */
+.page { max-width: 660px; padding: 40px 20px 60px; }
+.page h1 { margin: 0; line-height: 1.2; }
+.page h2 { margin-top: 32px; font-size: 1.15rem; }
+.page li { margin-bottom: 6px; }
 
 /* Board effects */
 #board-wrap { position: relative; }
