@@ -199,6 +199,12 @@ function nextPuzzle() {
     $('feedback').replaceChildren(el('p', scanning ? 'The next one will appear here as soon as it is found.'
       : 'Come back tomorrow for reviews, or go back to the start and pick more games.'));
     $('actions').replaceChildren();
+    // A session just finished is the one moment in the quiz to ask.
+    if (!scanning && seen.size) {
+      const matcha = $('matcha').cloneNode(true);
+      matcha.removeAttribute('id');
+      $('feedback').append(matcha);
+    }
     $('promo').hidden = true;
     return;
   }

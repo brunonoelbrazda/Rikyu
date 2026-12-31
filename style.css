@@ -50,7 +50,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 
 /* Start screen */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.home #trainer, .play #form { display: none; }
+.home #trainer, .play #form, .play #matcha { display: none; }
 .home {
   color-scheme: light; /* the artwork is light, whatever the system theme */
   max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0;
@@ -70,6 +70,9 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #settings { position: absolute; bottom: calc(100% + 10px); width: 100%; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #settings label:last-child { grid-column: 1 / -1; }
 #error { position: absolute; top: calc(100% + 8px); margin: 0; padding: 8px 14px; color: var(--bad); }
+#matcha { position: fixed; top: 20px; right: 20px; box-shadow: 0 3px 12px rgb(60 45 20 / .22); }
+.matcha { display: inline-block; padding: 7px 14px; border-radius: 99px; background: var(--card); color: var(--ink); font-size: .875rem; text-decoration: none; }
+.matcha:hover { color: var(--accent); }
 @media (max-width: 800px) { #form { bottom: 80px; } }
 
 /* Board effects */
