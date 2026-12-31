@@ -37,7 +37,16 @@ th, td { text-align: right; padding: 6px 16px 6px 0; border-bottom: 1px solid va
 th:first-child, td:first-child { text-align: left; }
 th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #stats p { color: var(--muted); font-size: .9rem; max-width: 65ch; }
-@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* Buttons sit right under the board, always in the same place. */
+  #panel { display: flex; flex-direction: column; }
+  #promo { order: -2; }
+  #actions { order: -1; }
+  #actions button, #promo button { flex: 1; }
+  /* Once there is feedback, bring it up by dropping the background details. */
+  #panel:has(#feedback:not(:empty)) :is(#meta, #context) { display: none; }
+}
 
 /* Start screen */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
