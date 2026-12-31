@@ -3,7 +3,7 @@ import { Chessground } from './vendor/chessground.min.js';
 import * as account from './account.js';
 import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
-import { MOVE_MS, clearFx, ripple, settle, shake, washIn } from './effects.js';
+import { MOVE_MS, clearFx, pour, ripple, settle, shake, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
 import { renderShelf } from './shelf.js';
@@ -58,11 +58,12 @@ $('form').addEventListener('submit', async e => {
   const settings = { site: site(), names, count: $('count').value, timeClass: $('timeClass').value, age: $('age').value, phase: $('phase').value };
   store.set(SETTINGS, settings);
   $('error').hidden = true;
-  show('play');
   const mine = ++session;
+  const shown = pour(() => { show('play'); scrollTo(0, 0); ground?.redrawAll(); });
   try {
-    await scan(name, SITES[settings.site], { count: +settings.count, timeClass: settings.timeClass, minDays: +settings.age }, settings.phase);
+    await scan(name, SITES[settings.site], { count: +settings.count, timeClass: settings.timeClass, minDays: +settings.age }, settings.phase, shown);
   } catch (err) {
+    await shown;
     if (mine !== session) return;
     $('error').textContent = err.message;
     $('error').hidden = false;
@@ -72,7 +73,8 @@ $('form').addEventListener('submit', async e => {
 
 function show(view) { document.body.className = view; }
 
-async function scan(name, source, filters, phase) {
+// `shown` resolves once the board is on screen, so that nobody misses the first position.
+async function scan(name, source, filters, phase, shown) {
   const mine = session, stopped = () => mine !== session;
   phases = phase === 'all' ? PHASES : [phase];
   fromShelf = false;
@@ -83,6 +85,7 @@ async function scan(name, source, filters, phase) {
   nextPuzzle(); // empty board while we wait
 
   const games = await source.fetchGames(name, filters);
+  await shown;
   if (stopped()) return;
   if (!games.length) throw new Error(t('noGames'));
 

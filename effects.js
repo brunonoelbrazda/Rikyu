@@ -50,3 +50,32 @@ export function ripple(layer, square, kind, side) {
 }
 
 export const clearFx = () => document.getElementById('fx').replaceChildren();
+
+// ---------- from the start page to the board ----------
+
+const crest = color => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'><path fill='${color}' d='M0 30C75 0 125 0 200 26S330 58 410 34 535 60 600 30V60H0Z'/></svg>`)}")`;
+const TINES = Array.from({ length: 13 }, (_, i) => `<path d="M${50 + (i - 6) * 3} 74Q${50 + (i - 6) * 7} 112 ${50 + (i - 6) * 5.6} 158"/>`).join('');
+const WHISK = `<svg viewBox="0 0 100 165" aria-hidden="true"><g fill="none" stroke="#ecd9a4" stroke-width="2.6" stroke-linecap="round">${TINES}</g>
+  <rect x="31" y="4" width="38" height="72" rx="5" fill="#cfae6b"/><path fill="#fff" opacity=".25" d="M37 6h7v68h-7z"/><path stroke="#9c7a3c" stroke-width="2.5" d="M31 30h38M31 70h38"/><path stroke="#3b3a36" stroke-width="3" d="M29 84q21 7 42 0"/></svg>`;
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+// Covers the page, calls `change`, and uncovers it again. Resolves as soon as the page has changed.
+export async function pour(change) {
+  if (still) return change();
+  const cover = document.createElement('div');
+  cover.className = 'pour';
+  cover.setAttribute('aria-hidden', 'true');
+  cover.innerHTML = `<div class="foam"></div><div class="tea"><i></i><i></i>${WHISK}</div>`;
+  const layers = [...cover.querySelectorAll('div')];
+  layers[0].style.setProperty('--crest', crest('#b9cf7c'));
+  layers[1].style.setProperty('--crest', crest('#7f9f3d'));
+  document.body.append(cover);
+  const down = '0 calc(100% + 70px)';
+  // Timers rather than the animations' own ends, which never come in a background tab.
+  layers.forEach((l, i) => l.animate([{ translate: down }, { translate: '0 0' }], { duration: 650, delay: i * 90, easing: 'cubic-bezier(.45, 0, .3, 1)', fill: 'forwards' }));
+  await wait(1250);
+  change();
+  layers.forEach((l, i) => l.animate([{ translate: '0 0' }, { translate: down }], { duration: 750, delay: 60 + (1 - i) * 90, easing: 'cubic-bezier(.5, 0, .6, 1)', fill: 'forwards' }));
+  cover.style.pointerEvents = 'none';
+  wait(950).then(() => cover.remove());
+}

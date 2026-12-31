@@ -113,7 +113,7 @@ th { font-weight: 500; color: var(--muted); font-size: .85rem; }
 #error { margin: 10px 0 0; color: var(--bad); }
 /* Quotes drift by on a band of matcha green. Two copies make the loop seamless. */
 #quotes { position: fixed; inset: auto 0 0; display: flex; overflow: hidden; background: #46592b; color: #f6f1de; font-size: .9rem; white-space: nowrap; }
-#quotes ul { flex: none; display: flex; justify-content: space-around; min-width: 100vw; margin: 0; padding: 0; list-style: none; animation: drift 90s linear infinite; }
+#quotes ul { flex: none; display: flex; justify-content: space-around; min-width: 100vw; margin: 0; padding: 0; list-style: none; animation: drift 50s linear infinite; }
 #quotes li { display: flex; align-items: center; gap: 10px; padding: 11px 28px; }
 #quotes svg { color: #e9dfc3; }
 #quotes cite { color: #cbdc9c; font-style: normal; }
@@ -134,6 +134,21 @@ body:not(.home) #lang { display: none; }
 #langs [aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 #langs svg { border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); }
 .matcha:hover { color: var(--accent); }
+
+/* From the start page to the board: matcha rises, is whisked, and drains away. */
+.pour { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
+.pour div { position: absolute; inset: 0; translate: 0 calc(100% + 70px); background: var(--tea); }
+.pour div::before { content: ''; position: absolute; inset: -59px -600px auto 0; height: 60px; background: var(--crest) 0 0 / 600px 60px repeat-x; animation: sway 1.6s linear infinite; }
+.pour .foam { --tea: #b9cf7c; }
+.pour .tea { --tea: #7f9f3d; background: radial-gradient(circle at 50% 50%, #a5c05c, #7f9f3d 60%); }
+.pour .tea::before { animation-duration: 2.3s; animation-direction: reverse; }
+.pour svg { position: absolute; left: 50%; top: 50%; width: 130px; margin: -120px 0 0 -65px; transform-origin: 50% 10%; animation: whisk .26s ease-in-out infinite alternate; }
+.pour i { position: absolute; left: 50%; top: calc(50% + 92px); width: 190px; height: 46px; margin-left: -95px; border-radius: 50%; border: 3px solid #dbe8b0; animation: froth .9s ease-out infinite; }
+.pour i + i { animation-delay: .45s; }
+@keyframes sway { to { transform: translateX(-600px); } }
+.pour .tea::before, .pour .foam::before { left: 0; }
+@keyframes whisk { from { transform: translateX(-26px) rotate(7deg); } to { transform: translateX(26px) rotate(-7deg); } }
+@keyframes froth { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
 
 /* Board effects */
 #board-wrap { position: relative; }
