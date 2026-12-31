@@ -221,7 +221,7 @@ function nextPuzzle() {
   const mine = p.color === 'w';
   $('meta').textContent = `vs ${mine ? g.black : g.white} (${mine ? g.blackElo : g.whiteElo}), ${g.timeClass}, ${ago}` +
     (reviews[p.id] ? '. Review' : '');
-  $('prompt').textContent = `${mine ? 'White' : 'Black'} to move. You went from ${OUTCOMES[outcome(p.bestScore)]} to ${OUTCOMES[outcome(p.playedScore)]} here. What should you play?`;
+  $('prompt').textContent = `${mine ? 'White' : 'Black'} to move. You went from ${OUTCOMES[outcome(p.bestScore)]} to ${OUTCOMES[outcome(p.playedScore)]} here. What should you have played?`;
   $('context').replaceChildren(recap(p));
   $('feedback').replaceChildren();
   $('promo').hidden = true;
