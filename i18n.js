@@ -2,6 +2,11 @@
 // {name} marks a value that is filled in.
 const TEXT = {
   en: {
+    heading: 'Learn from your own blunders', about: 'Rikyu finds the moves that cost you your chess games and lets you play those moments again.', toBoard: 'Back to the board',
+    capablanca: 'You may learn much more from a game you lose than from a game you win.', capablancaName: 'José Raúl Capablanca',
+    alekhine: 'You can become a big master in chess only if you see your mistakes and shortcomings. Exactly the same as in life itself.', alekhineName: 'Alexander Alekhine',
+    dvoretsky: 'If you make blunders, you must accept that you were going to make them — and study why.', dvoretskyName: 'Mark Dvoretsky',
+    anand: 'When something goes wrong, you don’t have to look very far for the reason — it is usually you.', anandName: 'Viswanathan Anand',
     description: 'Practise the positions you blundered in your own Chess.com and Lichess games.',
     language: 'Language', settings: 'Settings', site: 'Chess site', run: 'Run', matcha: 'Buy me a matcha', back: 'Back to start',
     username: '{site} username', games: 'Games', type: 'Type', quizOn: 'Quiz me on', part: 'Part of game',
@@ -45,6 +50,11 @@ const TEXT = {
     due: 'Due for review', toShelf: 'Back to the shelf', doneFree: 'You have practised all of these. Go back to the start and pick more games.',
   },
   es: {
+    heading: 'Aprende de tus propios errores', about: 'Rikyu encuentra las jugadas que te costaron tus partidas de ajedrez y te deja volver a jugar esos momentos.', toBoard: 'Volver al tablero',
+    capablanca: 'Puedes aprender mucho más de una partida que pierdes que de una que ganas.', capablancaName: 'José Raúl Capablanca',
+    alekhine: 'Solo puedes llegar a ser un gran maestro del ajedrez si ves tus errores y defectos. Exactamente igual que en la vida misma.', alekhineName: 'Alexander Alekhine',
+    dvoretsky: 'Si cometes errores graves, debes aceptar que ibas a cometerlos, y estudiar por qué.', dvoretskyName: 'Mark Dvoretsky',
+    anand: 'Cuando algo sale mal, no hay que buscar muy lejos la razón: normalmente eres tú.', anandName: 'Viswanathan Anand',
     description: 'Practica las posiciones en las que fallaste en tus propias partidas de Chess.com y Lichess.',
     language: 'Idioma', settings: 'Ajustes', site: 'Sitio de ajedrez', run: 'Empezar', matcha: 'Invítame a un matcha', back: 'Volver al inicio',
     username: 'Usuario de {site}', games: 'Partidas', type: 'Ritmo', quizOn: 'Practicar', part: 'Fase de la partida',
@@ -88,6 +98,11 @@ const TEXT = {
     due: 'Toca repasar', toShelf: 'Volver al estante', doneFree: 'Ya has practicado todas. Vuelve al inicio y elige más partidas.',
   },
   de: {
+    heading: 'Lerne aus deinen eigenen Patzern', about: 'Rikyu findet die Züge, die dich deine Schachpartien gekostet haben, und lässt dich diese Momente noch einmal spielen.', toBoard: 'Zurück zum Brett',
+    capablanca: 'Aus einer Partie, die du verlierst, kannst du viel mehr lernen als aus einer, die du gewinnst.', capablancaName: 'José Raúl Capablanca',
+    alekhine: 'Ein großer Meister im Schach kannst du nur werden, wenn du deine Fehler und Schwächen siehst. Genau wie im Leben selbst.', alekhineName: 'Alexander Aljechin',
+    dvoretsky: 'Wenn du patzt, musst du akzeptieren, dass es so kommen musste – und untersuchen, warum.', dvoretskyName: 'Mark Dworezki',
+    anand: 'Wenn etwas schiefgeht, muss man nicht weit nach dem Grund suchen – meistens ist man es selbst.', anandName: 'Viswanathan Anand',
     description: 'Übe die Stellungen, in denen du in deinen eigenen Partien auf Chess.com und Lichess gepatzt hast.',
     language: 'Sprache', settings: 'Einstellungen', site: 'Schachseite', run: 'Los', matcha: 'Spendier mir einen Matcha', back: 'Zurück zum Start',
     username: '{site}-Name', games: 'Partien', type: 'Bedenkzeit', quizOn: 'Üben mit', part: 'Partiephase',
@@ -131,6 +146,11 @@ const TEXT = {
     due: 'Wiederholung fällig', toShelf: 'Zurück zum Regal', doneFree: 'Du hast alle geübt. Geh zum Start und wähle weitere Partien.',
   },
   hi: {
+    heading: 'अपनी ही ग़लतियों से सीखें', about: 'Rikyu वे चालें ढूँढता है जिनकी वजह से आप शतरंज की बाज़ियाँ हारे, और आपको वे पल फिर से खेलने देता है।', toBoard: 'बोर्ड पर लौटें',
+    capablanca: 'जीती हुई बाज़ी के मुक़ाबले हारी हुई बाज़ी से आप कहीं ज़्यादा सीख सकते हैं।', capablancaName: 'होसे राउल कापाब्लांका',
+    alekhine: 'शतरंज में बड़े उस्ताद आप तभी बन सकते हैं जब अपनी ग़लतियाँ और कमियाँ देखें। ठीक वैसे ही जैसे ज़िंदगी में।', alekhineName: 'अलेक्ज़ेंडर अलेखिन',
+    dvoretsky: 'अगर आप भारी ग़लतियाँ करते हैं, तो मानिए कि वे होनी ही थीं — और समझिए कि क्यों।', dvoretskyName: 'मार्क ड्वोरेत्स्की',
+    anand: 'जब कुछ ग़लत होता है, तो वजह दूर नहीं ढूँढनी पड़ती — अक्सर वजह आप ख़ुद होते हैं।', anandName: 'विश्वनाथन आनंद',
     description: 'अपनी Chess.com और Lichess बाज़ियों की उन स्थितियों का अभ्यास करें जहाँ आपसे बड़ी गलती हुई।',
     language: 'भाषा', settings: 'सेटिंग्स', site: 'शतरंज साइट', run: 'शुरू करें', matcha: 'मुझे एक माचा पिलाएँ', back: 'शुरुआत पर लौटें',
     username: '{site} यूज़रनेम', games: 'बाज़ियाँ', type: 'प्रकार', quizOn: 'किन पर अभ्यास', part: 'बाज़ी का चरण',
@@ -174,6 +194,11 @@ const TEXT = {
     due: 'दोहराने का समय', toShelf: 'शेल्फ़ पर लौटें', doneFree: 'आपने इन सबका अभ्यास कर लिया है। शुरुआत पर लौटकर और बाज़ियाँ चुनें।',
   },
   ru: {
+    heading: 'Учитесь на своих зевках', about: 'Rikyu находит ходы, которые стоили вам шахматных партий, и даёт сыграть эти моменты заново.', toBoard: 'Назад к доске',
+    capablanca: 'Проигранная партия может научить гораздо большему, чем выигранная.', capablancaName: 'Хосе Рауль Капабланка',
+    alekhine: 'Стать большим мастером в шахматах можно, только видя свои ошибки и недостатки. Точно так же, как и в самой жизни.', alekhineName: 'Александр Алехин',
+    dvoretsky: 'Если вы зеваете, примите, что это должно было случиться, — и изучите почему.', dvoretskyName: 'Марк Дворецкий',
+    anand: 'Когда что-то идёт не так, причину не нужно искать далеко — обычно это вы сами.', anandName: 'Вишванатан Ананд',
     description: 'Разбирайте позиции, в которых вы зевнули в своих партиях на Chess.com и Lichess.',
     language: 'Язык', settings: 'Настройки', site: 'Шахматный сайт', run: 'Начать', matcha: 'Угостить чаем матча', back: 'В начало',
     username: 'Имя на {site}', games: 'Партии', type: 'Контроль', quizOn: 'Тренировать', part: 'Стадия партии',
@@ -217,6 +242,11 @@ const TEXT = {
     due: 'Пора повторить', toShelf: 'Назад к полке', doneFree: 'Вы разобрали все позиции. Вернитесь в начало и выберите другие партии.',
   },
   it: {
+    heading: 'Impara dai tuoi errori', about: 'Rikyu trova le mosse che ti sono costate le partite a scacchi e ti fa rigiocare quei momenti.', toBoard: 'Torna alla scacchiera',
+    capablanca: 'Puoi imparare molto di più da una partita persa che da una vinta.', capablancaName: 'José Raúl Capablanca',
+    alekhine: 'Puoi diventare un grande maestro di scacchi solo se vedi i tuoi errori e i tuoi difetti. Esattamente come nella vita.', alekhineName: 'Alexander Alekhine',
+    dvoretsky: 'Se commetti errori gravi, devi accettare che li avresti commessi, e studiare il perché.', dvoretskyName: 'Mark Dvoretsky',
+    anand: 'Quando qualcosa va storto, non devi cercare lontano il motivo: di solito sei tu.', anandName: 'Viswanathan Anand',
     description: 'Allenati sulle posizioni in cui hai sbagliato nelle tue partite su Chess.com e Lichess.',
     language: 'Lingua', settings: 'Impostazioni', site: 'Sito di scacchi', run: 'Inizia', matcha: 'Offrimi un matcha', back: 'Torna all’inizio',
     username: 'Nome utente {site}', games: 'Partite', type: 'Cadenza', quizOn: 'Allenati su', part: 'Fase della partita',

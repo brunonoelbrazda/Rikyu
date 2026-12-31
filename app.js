@@ -37,6 +37,7 @@ let timer = 0;        // the next scripted board move, if one is pending
 let helper = null;    // engine that judges the user's tries
 let seen = new Set(); // puzzles finished in this session
 let fromShelf = false; // the puzzle was opened from the shelf
+let session = 0;       // a scan stops once this has moved on
 
 // ---------- scanning ----------
 
@@ -58,9 +59,11 @@ $('form').addEventListener('submit', async e => {
   store.set(SETTINGS, settings);
   $('error').hidden = true;
   show('play');
+  const mine = ++session;
   try {
     await scan(name, SITES[settings.site], { count: +settings.count, timeClass: settings.timeClass, minDays: +settings.age }, settings.phase);
   } catch (err) {
+    if (mine !== session) return;
     $('error').textContent = err.message;
     $('error').hidden = false;
     show('home');
@@ -70,6 +73,7 @@ $('form').addEventListener('submit', async e => {
 function show(view) { document.body.className = view; }
 
 async function scan(name, source, filters, phase) {
+  const mine = session, stopped = () => mine !== session;
   phases = phase === 'all' ? PHASES : [phase];
   fromShelf = false;
   results = []; older = []; partial = new Map(); seen = new Set(); reviews = {};
@@ -79,12 +83,17 @@ async function scan(name, source, filters, phase) {
   nextPuzzle(); // empty board while we wait
 
   const games = await source.fetchGames(name, filters);
+  if (stopped()) return;
   if (!games.length) throw new Error(t('noGames'));
 
   user = name.toLowerCase();
   player = source.accountKey(name);
   // Only Pro members have anything saved: their reviews online, and finished analysis in this browser.
-  if (account.me.pro) ({ reviews, due: older } = await account.loadReviews(player));
+  if (account.me.pro) {
+    const kept = await account.loadReviews(player);
+    if (stopped()) return;
+    ({ reviews, due: older } = kept);
+  }
   const todo = [];
   for (const game of games) {
     const saved = account.me.pro ? store.get(gameKey(player, game)) : null;
@@ -103,6 +112,7 @@ async function scan(name, source, filters, phase) {
   let done = 0, engineError = null;
   $('bar').hidden = !todo.length;
   const report = () => {
+    if (stopped()) return;
     $('bar').value = done / todo.length;
     const text = [t('progress', { done, total: todo.length, n: puzzles().length })];
     if (done >= 5) text.push(t('left', { n: Math.max(1, Math.round((Date.now() - started) / done * (todo.length - done) / 1000)) }));
@@ -113,15 +123,17 @@ async function scan(name, source, filters, phase) {
   const worker = async () => {
     const engine = new Engine();
     try {
-      while (todo.length > next) {
+      while (todo.length > next && !stopped()) {
         const { game, known, missing } = todo[next++];
         try {
           partial.set(game.uuid, [...known.puzzles]);
           const found = await analyseGame(engine, game, user, missing, p => {
+            if (stopped()) return;
             partial.get(game.uuid).push(p);
             if (!current) nextPuzzle();
             report();
           });
+          if (stopped()) return;
           const r = { v: CONFIG.version, phases: { ...known.phases, ...found.phases }, puzzles: [...known.puzzles, ...found.puzzles] };
           partial.delete(game.uuid);
           results.push(r);
@@ -142,6 +154,7 @@ async function scan(name, source, filters, phase) {
     const n = Math.min(8, todo.length, Math.max(1, (navigator.hardwareConcurrency || 4) - 2));
     await Promise.all(Array.from({ length: n }, worker));
   }
+  if (stopped()) return;
   if (!results.length) throw engineError || new Error(t('noneAnalysed'));
 
   scanning = false;
@@ -429,10 +442,15 @@ function renderStats() {
 // ---------- the shelf ----------
 
 async function openShelf() {
-  token++;
-  later(0, () => {});
-  clearFx();
-  current = null;
+  // A practice session goes on behind the shelf, until a bowl is opened.
+  const practising = document.body.className === 'play' && !fromShelf;
+  $('to-board').hidden = !practising;
+  if (!practising) {
+    token++;
+    later(0, () => {});
+    clearFx();
+    current = null;
+  }
   $('shelf-note').textContent = '';
   $('bowls').replaceChildren();
   show('shelf');
@@ -445,6 +463,7 @@ async function openShelf() {
 }
 
 function openBowl({ account: owner, puzzle, review }) {
+  session++;
   fromShelf = true;
   scanning = false;
   results = []; older = []; partial = new Map(); seen = new Set();
@@ -468,6 +487,7 @@ function renderAccount() {
   $('me').hidden = false;
   $('me').lastElementChild.textContent = t(pro ? 'shelf' : email ? 'account' : 'signIn');
   $('me').setAttribute('aria-label', $('me').textContent);
+  $('to-shelf').hidden = !pro;
   $('signed-out').hidden = !!email || !account.configured;
   $('signed-in').hidden = !email;
   $('who').textContent = t('signedInAs', { email });
@@ -514,6 +534,7 @@ async function bringAlong() {
 }
 
 async function leave() {
+  session++;
   await account.signOut();
   for (const k of Object.keys(localStorage)) if (k.startsWith('bt:game:')) localStorage.removeItem(k);
   $('account').close();
@@ -531,6 +552,8 @@ async function step(trigger, action) {
   trigger.disabled = false;
 }
 
+$('to-shelf').onclick = openShelf;
+$('to-board').onclick = () => { show('play'); ground?.redrawAll(); };
 $('me').onclick = () => account.me.pro ? openShelf() : openAccount();
 $('account-close').onclick = () => $('account').close();
 $('account').onclick = e => { if (e.target === $('account')) $('account').close(); };
@@ -588,6 +611,9 @@ function describe(score) {
 
 // ---------- start screen ----------
 
+const again = $('quotes').firstElementChild.cloneNode(true);
+again.setAttribute('aria-hidden', 'true');
+$('quotes').append(again);
 translatePage();
 for (const [code, [name, flag]] of Object.entries(LANGUAGES)) {
   const b = button(name, () => {
