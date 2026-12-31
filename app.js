@@ -133,10 +133,8 @@ async function scan(name, source, filters) {
   scanning = false;
   $('bar').hidden = true;
   const missing = games.length - results.length;
-  const skipped = allBlunders().length - puzzles().length;
-  setStatus(`${puzzles().length} result-changing blunders found in ${results.length} games.` +
-    (skipped ? ` Left out ${skipped} that did not change the likely result.` : '') +
-    (missing ? ` ${missing} could not be analysed${engineError ? `: ${engineError.message}` : ''}.` : ''), !!engineError);
+  // Quiet when all went well; the board and queue say the rest.
+  setStatus(missing ? `${missing} of ${games.length} games could not be analysed${engineError ? `: ${engineError.message}` : ''}.` : '', !!engineError);
   if (!current) nextPuzzle(); else renderQueue();
   renderStats();
 }
@@ -172,7 +170,6 @@ function record(ok) {
   reviews[current.id] = r;
   seen.add(current.id);
   store.set(`bt:reviews:${account}`, reviews);
-  return Math.round((r.due - Date.now()) / DAY);
 }
 
 function renderQueue() {
@@ -197,6 +194,7 @@ function nextPuzzle() {
     $('meta').textContent = $('context').textContent = $('queue').textContent = '';
     $('prompt').textContent = scanning ? 'Looking for your blunders…' : 'Nothing to practise right now';
     $('feedback').replaceChildren(el('p', scanning ? 'The next one will appear here as soon as it is found.'
+      : !puzzles().length ? 'None of these games turned on a blunder. Well played! Go back to the start to try more games.'
       : 'Come back tomorrow for reviews, or go back to the start and pick more games.'));
     $('actions').replaceChildren();
     // A session just finished is the one moment in the quiz to ask.
@@ -353,7 +351,7 @@ function reveal(success) {
   token++;
   later(0, () => {});
   clearFx();
-  const days = record(!failed);
+  record(!failed);
   if (success) celebrate(success.uci);
   else {
     // Back to the position, then play the answer. Either way the right move stays on the board.
@@ -371,7 +369,6 @@ function reveal(success) {
   const link = Object.assign(el('a', `Open the game on ${from.label}`),
     { href: from.link(p.game.url, { username: user, color: p.color, ply: p.ply }), target: '_blank', rel: 'noopener' });
   const wrap = el('p', ''); wrap.append(link); nodes.push(wrap);
-  nodes.push(el('p', `You will see this again in ${days} day${days === 1 ? '' : 's'}.`));
   $('feedback').replaceChildren(...nodes);
   setActions(['Next position', nextPuzzle, true]);
   renderQueue();

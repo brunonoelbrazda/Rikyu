@@ -23,7 +23,8 @@ main { display: grid; grid-template-columns: minmax(0, 600px) minmax(260px, 1fr)
 #board { width: 100%; aspect-ratio: 1; }
 #board.cg-wrap { height: auto; }
 #panel > *, #panel > div > * { margin: 0 0 14px; }
-#meta, #context, #queue, #legend, #status { color: var(--muted); font-size: .9rem; }
+#status:empty { display: none; }
+#meta, #context, #queue, #status { color: var(--muted); font-size: .9rem; }
 #feedback p { margin: 0 0 10px; }
 #feedback .good, #feedback .warn, #feedback .bad, #feedback .verdict { font-weight: 600; font-size: 1.1rem; }
 .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
