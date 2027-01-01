@@ -4,7 +4,7 @@ import * as account from './account.js';
 import { serve } from './chawan.js';
 import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, playOn, toMove } from './analysis.js';
-import { MOVE_MS, clearFx, fallenLeaves, pour, praise, ripple, settle, shake, sweep, washIn } from './effects.js';
+import { MOVE_MS, clearFx, fallenLeaves, mark, pour, ripple, settle, shake, sweep, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
 import { walk } from './roji.js';
@@ -357,7 +357,7 @@ async function attempt(uci) {
     } catch (err) {
       if (turn !== token) return;
       clearFx();
-      $('feedback').replaceChildren(el('p', `${t('checkFailed')} ${err.message}`, 'bad'));
+      $('feedback').replaceChildren(el('p', `${t('checkFailed')} ${err.message}`, 'verdict'));
       setActions([t('retry'), retry], [t('show'), () => { failed = true; reveal(null); }]);
       return;
     }
@@ -374,11 +374,16 @@ async function attempt(uci) {
   clearFx();
   later(slideTime(), () => {
     ripple($('fx'), to, close ? 'close' : 'wrong', p.color);
+    mark($('fx'), to, close ? 'close' : 'wrong', p.color);
     if (close) return;
     shake($('board'), to);
     // Then let the opponent answer on the board.
     const reply = verdict.reply?.pv[0];
-    if (reply) later(700, () => { showMove(verdict.fen, reply, 'wrong'); landing(reply.slice(2, 4)); });
+    if (reply) later(1400, () => {
+      if (reply.slice(2, 4) === to) clearFx(); // the piece with the badge is taken
+      showMove(verdict.fen, reply, 'wrong');
+      landing(reply.slice(2, 4));
+    });
   });
   const nodes = [el('p', t(uci === p.played ? 'isBlunder' : close ? 'isClose' : 'isWrong', { san, score }), close ? 'warn' : 'bad')];
   if (!close && verdict.reply?.pv.length) {
@@ -476,7 +481,7 @@ function celebrate(uci) {
   later(slideTime(), () => {
     settle($('board'), uci.slice(2, 4));
     ripple($('fx'), uci.slice(2, 4), 'right', color);
-    praise($('fx'), uci.slice(2, 4), color);
+    mark($('fx'), uci.slice(2, 4), 'right', color);
   });
 }
 

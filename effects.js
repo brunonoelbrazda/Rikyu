@@ -58,22 +58,34 @@ export function ripple(layer, square, kind, side) {
 
 // Every hair of the brush draws its own arc. They run dry one after the other, which leaves the ragged end of an enso.
 const HAIRS = [[78, 5, .9], [82, 7, .95], [87, 8, .97], [92, 8, .96], [97, 7, .93], [101, 5, .88], [104, 2.5, .8], [75, 2.5, .78]];
-const ENSO = `<svg viewBox="-125 -125 250 250"><g class="ring" transform="rotate(112)">${HAIRS.map(([r, width, length], i) =>
-  `<circle r="${r}" cx="${i % 3 - 1}" stroke-width="${width}" pathLength="1" style="--length:${length}"/>`).join('')}</g>
-  <path class="tick" pathLength="1" d="M-36 4Q-20 16-9 36 8-10 44-38"/>
-  <g class="splash">${[[-116, -20, 4], [-98, -66, 2.5], [112, 34, 3.5], [90, 78, 2.5], [30, 116, 4], [-52, 108, 3], [66, -100, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></svg>`;
+const ring = share => `<g class="ring" transform="rotate(112)">${HAIRS.map(([r, width, length], i) =>
+  `<circle r="${r}" cx="${i % 3 - 1}" stroke-width="${width}" pathLength="1" style="--length:${length * share}"/>`).join('')}</g>`;
+const splash = dots => `<g class="splash">${dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+// The cross is two strokes of the same brush, each running dry towards its end.
+const slash = (name, turn) => `<g class="${name}" transform="rotate(${turn})">${[[-11, 7, .9], [-6, 8, .98], [0, 9, 1], [6, 8, .95], [11, 6, .84], [14, 2.5, .7]].map(([y, width, length], i) =>
+  `<path pathLength="1" stroke-width="${width}" style="--length:${length}" d="M${-88 + i % 3 * 4} ${y}Q0 ${y - 9} 90 ${y}"/>`).join('')}</g>`;
 
-// A right move: an enso brushed in matcha over the board, and a tick that stays on the square.
-export function praise(layer, square, side) {
-  const seal = over(square, side, 'seal');
-  seal.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6.8 12.6l3.5 3.6 7-7.8"/></svg>';
+// What is brushed over the board, and the sign on the badge that stays on the square.
+const MARKS = {
+  right: [`${ring(1)}<path class="tick" pathLength="1" d="M-36 4Q-20 16-9 36 8-10 44-38"/>${splash([[-116, -20, 4], [-98, -66, 2.5], [112, 34, 3.5], [90, 78, 2.5], [30, 116, 4], [-52, 108, 3], [66, -100, 3]])}`,
+    'M6.8 12.6l3.5 3.6 7-7.8'],
+  close: [ring(.62), 'M6.5 13.2q2.7-3.6 5.5-1.2t5.5-1.2'], // an enso left unfinished
+  wrong: [`${slash('first', 47)}${slash('second', 133)}${splash([[-84, -30, 3.5], [92, -42, 3], [84, 88, 4], [-94, 80, 3], [18, 92, 2.5]])}`,
+    'M8 8l8 8M16 8l-8 8'],
+};
+
+// Shows at a glance how good a move was. `kind` is right, close or wrong.
+export function mark(layer, square, kind, side) {
+  const [drawing, sign] = MARKS[kind];
+  const seal = over(square, side, `seal ${kind}`);
+  seal.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="${sign}"/></svg>`;
   layer.append(seal);
   if (still) return;
-  const enso = document.createElement('div');
-  enso.className = 'enso';
-  enso.innerHTML = ENSO;
-  enso.addEventListener('animationend', e => { if (e.target === enso) enso.remove(); });
-  layer.append(enso);
+  const brushed = document.createElement('div');
+  brushed.className = `brushed ${kind}`;
+  brushed.innerHTML = `<svg viewBox="-125 -125 250 250">${drawing}</svg>`;
+  brushed.addEventListener('animationend', e => { if (e.target === brushed) brushed.remove(); });
+  layer.append(brushed);
 }
 
 export const clearFx = () => document.getElementById('fx').replaceChildren();
