@@ -4,7 +4,7 @@ import * as account from './account.js';
 import { serve } from './chawan.js';
 import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, playOn, toMove } from './analysis.js';
-import { MOVE_MS, clearFx, fallenLeaves, pour, ripple, settle, shake, sweep, washIn } from './effects.js';
+import { MOVE_MS, clearFx, fallenLeaves, pour, praise, ripple, settle, shake, sweep, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
 import { walk } from './roji.js';
@@ -416,7 +416,7 @@ async function found(success) {
   let next = null;
   try {
     if (!helper || helper.dead) helper = new Engine();
-    [next] = await Promise.all([playOn(helper, from, success.uci), new Promise(done => setTimeout(done, 1300))]);
+    [next] = await Promise.all([playOn(helper, from, success.uci), new Promise(done => setTimeout(done, 2000))]);
   } catch (err) { console.warn(err); }
   if (turn !== token) return;
   if (!next) return reveal({ ...success, shown: true });
@@ -425,6 +425,7 @@ async function found(success) {
   $('context').replaceChildren();
   $('prompt').textContent = t('deeper', { n: path.length / 2, total: DEEPER, san: next.replySan });
   ask();
+  clearFx();
   showPuzzle();
   landing(next.prev[1]);
 }
@@ -475,6 +476,7 @@ function celebrate(uci) {
   later(slideTime(), () => {
     settle($('board'), uci.slice(2, 4));
     ripple($('fx'), uci.slice(2, 4), 'right', color);
+    praise($('fx'), uci.slice(2, 4), color);
   });
 }
 

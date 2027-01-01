@@ -31,14 +31,21 @@ export function washIn(board) {
   board.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 420, easing: 'ease-out' });
 }
 
+// An empty box over a square of the board.
+function over(square, side, name) {
+  const file = square.charCodeAt(0) - 97, rank = square[1] - 1;
+  const box = document.createElement('div');
+  box.className = name;
+  box.style.left = `${(side === 'w' ? file : 7 - file) * 12.5}%`;
+  box.style.top = `${(side === 'w' ? 7 - rank : rank) * 12.5}%`;
+  return box;
+}
+
 // Rings spreading from a square. `kind` is right, close, wrong or thinking (which repeats until cleared).
 export function ripple(layer, square, kind, side) {
   if (still) return;
-  const file = square.charCodeAt(0) - 97, rank = square[1] - 1;
-  const drop = document.createElement('div');
-  drop.className = `drop ${kind}`;
-  drop.style.left = `${(side === 'w' ? file : 7 - file) * 12.5}%`;
-  drop.style.top = `${(side === 'w' ? 7 - rank : rank) * 12.5}%`;
+  const drop = over(square, side, `drop ${kind}`);
+  if (kind === 'right') drop.append(document.createElement('b')); // a wash of tea over the whole board
   const rings = kind === 'right' ? 3 : 1;
   for (let i = 0; i < rings; i++) {
     const ring = document.createElement('i');
@@ -47,6 +54,26 @@ export function ripple(layer, square, kind, side) {
   }
   if (kind !== 'thinking') drop.lastChild.addEventListener('animationend', () => drop.remove());
   layer.append(drop);
+}
+
+// Every hair of the brush draws its own arc. They run dry one after the other, which leaves the ragged end of an enso.
+const HAIRS = [[78, 5, .9], [82, 7, .95], [87, 8, .97], [92, 8, .96], [97, 7, .93], [101, 5, .88], [104, 2.5, .8], [75, 2.5, .78]];
+const ENSO = `<svg viewBox="-125 -125 250 250"><g class="ring" transform="rotate(112)">${HAIRS.map(([r, width, length], i) =>
+  `<circle r="${r}" cx="${i % 3 - 1}" stroke-width="${width}" pathLength="1" style="--length:${length}"/>`).join('')}</g>
+  <path class="tick" pathLength="1" d="M-36 4Q-20 16-9 36 8-10 44-38"/>
+  <g class="splash">${[[-116, -20, 4], [-98, -66, 2.5], [112, 34, 3.5], [90, 78, 2.5], [30, 116, 4], [-52, 108, 3], [66, -100, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></svg>`;
+
+// A right move: an enso brushed in matcha over the board, and a tick that stays on the square.
+export function praise(layer, square, side) {
+  const seal = over(square, side, 'seal');
+  seal.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6.8 12.6l3.5 3.6 7-7.8"/></svg>';
+  layer.append(seal);
+  if (still) return;
+  const enso = document.createElement('div');
+  enso.className = 'enso';
+  enso.innerHTML = ENSO;
+  enso.addEventListener('animationend', e => { if (e.target === enso) enso.remove(); });
+  layer.append(enso);
 }
 
 export const clearFx = () => document.getElementById('fx').replaceChildren();
