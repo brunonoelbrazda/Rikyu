@@ -6,7 +6,7 @@ import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lin
 import { MOVE_MS, clearFx, pour, ripple, settle, shake, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
-import { renderShelf } from './shelf.js';
+import { playerOf, renderShelf } from './shelf.js';
 import { SITES, siteOf } from './sites.js';
 
 const $ = id => document.getElementById(id);
@@ -40,6 +40,7 @@ let timer = 0;        // the next scripted board move, if one is pending
 let helper = null;    // engine that judges the user's tries
 let seen = new Set(); // puzzles finished in this session
 let fromShelf = false; // the puzzle was opened from the shelf
+let bowls = [];        // everything on the shelf
 let session = 0;       // a scan stops once this has moved on
 
 // ---------- scanning ----------
@@ -256,7 +257,9 @@ function load(p) {
 
   const g = p.game, days = Math.floor((Date.now() / 1000 - g.end) / 86400);
   const mine = p.color === 'w';
-  $('meta').textContent = [t('versus', { name: mine ? g.black : g.white, rating: mine ? g.blackElo : g.whiteElo }), t(g.timeClass), daysAgo(Math.max(0, days))].join(', ') +
+  // A bowl may come from anyone's games.
+  const whose = fromShelf ? [playerOf({ puzzle: p })] : [];
+  $('meta').textContent = [...whose, t('versus', { name: mine ? g.black : g.white, rating: mine ? g.blackElo : g.whiteElo }), t(g.timeClass), daysAgo(Math.max(0, days))].join(', ') +
     (reviews[p.id] ? `. ${t('review')}` : '');
   $('prompt').textContent = [t(mine ? 'whiteMove' : 'blackMove'),
     t(outcome(p.bestScore) < 1 ? 'equalLose' : outcome(p.playedScore) < 0 ? 'winLose' : 'winEqual'), t('question')].join(' ');
@@ -506,10 +509,27 @@ async function openShelf() {
   show('shelf');
   try {
     await account.save(); // anything a lost connection left behind
-    const items = await account.loadBlunders();
-    renderShelf($('bowls'), items, openBowl);
-    if (!items.length) $('shelf-note').textContent = t('shelfEmpty');
+    bowls = await account.loadBlunders();
+    listPlayers();
+    fillShelf();
   } catch (err) { $('shelf-note').textContent = t('shelfFailed', { error: err.message }); }
+}
+
+// Bowls can come from any chess account someone has looked up, so they can pick one.
+function listPlayers() {
+  const chosen = $('shelf-player').value;
+  const players = new Map(bowls.map(b => [b.account, `${playerOf(b)} (${siteOf(b.puzzle.game.url).label})`]));
+  $('shelf-player').replaceChildren(new Option(t('allPlayers'), ''), ...[...players].map(([key, name]) => new Option(name, key)));
+  $('shelf-player').value = players.has(chosen) ? chosen : '';
+  $('shelf-player').hidden = players.size < 2;
+  $('sieve').hidden = !bowls.length;
+}
+
+function fillShelf() {
+  const phase = document.querySelector('[name=shelf-phase]:checked').value, who = $('shelf-player').value;
+  const shown = bowls.filter(b => (phase === 'all' || b.puzzle.phase === phase) && (!who || b.account === who));
+  renderShelf($('bowls'), shown, openBowl);
+  $('shelf-note').textContent = shown.length ? '' : t(bowls.length ? 'shelfNone' : 'shelfEmpty');
 }
 
 function openBowl({ account: owner, puzzle, review }) {
@@ -586,6 +606,7 @@ async function bringAlong() {
 async function leave() {
   session++;
   await account.signOut();
+  bowls = [];
   for (const k of Object.keys(localStorage)) if (k.startsWith('bt:game:')) localStorage.removeItem(k);
   $('account').close();
   $('bowls').replaceChildren();
@@ -602,6 +623,7 @@ async function step(trigger, action) {
   trigger.disabled = false;
 }
 
+$('sieve').onchange = fillShelf;
 $('to-shelf').onclick = openShelf;
 $('to-board').onclick = () => { show('play'); ground?.redrawAll(); };
 $('me').onclick = () => account.me.email ? openShelf() : openAccount();

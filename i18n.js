@@ -2,6 +2,7 @@
 // {name} marks a value that is filled in.
 const TEXT = {
   en: {
+    player: 'Player', allPlayers: 'All players', shelfNone: 'No bowls here. Try another filter.',
     accountTitle: 'Your free account', perk4: 'Go two moves deeper on every blunder you solve',
     deeper: 'Go deeper, {n} of {total}: the reply is {san}. What do you play now?', fullLine: 'The full line',
     privacy: 'Privacy',
@@ -49,6 +50,7 @@ const TEXT = {
     due: 'Due for review', toShelf: 'Back to the shelf', doneFree: 'You have practised all of these. Go back to the start and pick more games.',
   },
   es: {
+    player: 'Jugador', allPlayers: 'Todos los jugadores', shelfNone: 'Aquí no hay cuencos. Prueba otro filtro.',
     accountTitle: 'Tu cuenta gratuita', perk4: 'Profundiza dos jugadas más en cada error que resuelvas',
     deeper: 'Más a fondo, {n} de {total}: la respuesta es {san}. ¿Qué juegas ahora?', fullLine: 'La línea completa',
     privacy: 'Privacidad',
@@ -96,6 +98,7 @@ const TEXT = {
     due: 'Toca repasar', toShelf: 'Volver al estante', doneFree: 'Ya has practicado todas. Vuelve al inicio y elige más partidas.',
   },
   de: {
+    player: 'Spieler', allPlayers: 'Alle Spieler', shelfNone: 'Hier stehen keine Schalen. Wähle einen anderen Filter.',
     accountTitle: 'Dein kostenloses Konto', perk4: 'Geh bei jedem gelösten Patzer zwei Züge tiefer',
     deeper: 'Tiefer, {n} von {total}: Die Antwort ist {san}. Was spielst du jetzt?', fullLine: 'Die ganze Variante',
     privacy: 'Datenschutz',
@@ -143,6 +146,7 @@ const TEXT = {
     due: 'Wiederholung fällig', toShelf: 'Zurück zum Regal', doneFree: 'Du hast alle geübt. Geh zum Start und wähle weitere Partien.',
   },
   hi: {
+    player: 'खिलाड़ी', allPlayers: 'सभी खिलाड़ी', shelfNone: 'यहाँ कोई प्याला नहीं है। दूसरा फ़िल्टर आज़माएँ।',
     accountTitle: 'आपका मुफ़्त खाता', perk4: 'हल की गई हर गलती में दो चाल और गहरे जाएँ',
     deeper: 'और गहरे, {total} में से {n}: जवाब है {san}। अब आप क्या खेलेंगे?', fullLine: 'पूरी लाइन',
     privacy: 'गोपनीयता',
@@ -190,6 +194,7 @@ const TEXT = {
     due: 'दोहराने का समय', toShelf: 'शेल्फ़ पर लौटें', doneFree: 'आपने इन सबका अभ्यास कर लिया है। शुरुआत पर लौटकर और बाज़ियाँ चुनें।',
   },
   ru: {
+    player: 'Игрок', allPlayers: 'Все игроки', shelfNone: 'Здесь нет чаш. Попробуйте другой фильтр.',
     accountTitle: 'Ваш бесплатный аккаунт', perk4: 'Углубляйтесь ещё на два хода в каждом решённом зевке',
     deeper: 'Глубже, {n} из {total}: ответ {san}. Как вы сыграете теперь?', fullLine: 'Весь вариант',
     privacy: 'Конфиденциальность',
@@ -237,6 +242,7 @@ const TEXT = {
     due: 'Пора повторить', toShelf: 'Назад к полке', doneFree: 'Вы разобрали все позиции. Вернитесь в начало и выберите другие партии.',
   },
   it: {
+    player: 'Giocatore', allPlayers: 'Tutti i giocatori', shelfNone: 'Qui non ci sono ciotole. Prova un altro filtro.',
     accountTitle: 'Il tuo account gratuito', perk4: 'Vai due mosse più a fondo in ogni errore che risolvi',
     deeper: 'Più a fondo, {n} di {total}: la risposta è {san}. Cosa giochi ora?', fullLine: 'La linea completa',
     privacy: 'Privacy',

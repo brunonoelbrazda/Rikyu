@@ -67,6 +67,15 @@
     <a href="./" data-t="back">Back to start</a>
     <button id="leave" type="button" data-t="signOut">Sign out</button>
   </header>
+  <div id="sieve" hidden>
+    <div id="shelf-phase" role="radiogroup" data-t-label="part" aria-label="Part of game">
+      <label><input type="radio" name="shelf-phase" value="all" checked><span data-t="all">All</span></label>
+      <label><input type="radio" name="shelf-phase" value="opening"><span data-t="opening">Opening</span></label>
+      <label><input type="radio" name="shelf-phase" value="middlegame"><span data-t="middlegame">Middlegame</span></label>
+      <label><input type="radio" name="shelf-phase" value="endgame"><span data-t="endgame">Endgame</span></label>
+    </div>
+    <select id="shelf-player" data-t-label="player" aria-label="Player"></select>
+  </div>
   <p id="shelf-note" role="status"></p>
   <div id="cabinet"><div id="bowls"></div><div id="drawers" aria-hidden="true"><i></i><i></i><i></i></div></div>
 </section>

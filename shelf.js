@@ -1,5 +1,6 @@
 // The shelf of tea bowls: one for every blunder someone with an account has practised.
 import { lang, t } from './i18n.js';
+import { siteOf } from './sites.js';
 
 // [glaze, clay showing below it]
 const GLAZES = [
@@ -42,6 +43,36 @@ function bowl(id, steaming) {
   </svg>`;
 }
 
+const DAY = 86_400_000;
+const played = item => new Date(item.puzzle.game.end * 1000);
+export const playerOf = ({ puzzle: p }) => p.color === 'w' ? p.game.white : p.game.black;
+
+// Splits a full shelf by week, month or year: the finest that keeps the tins few. Newest first.
+function periods(items) {
+  if (items.length <= 10) return [{ items }];
+  const month = new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' });
+  const day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' });
+  const week = d => {
+    const monday = d.getDate() - (d.getDay() + 6) % 7, at = n => new Date(d.getFullYear(), d.getMonth(), n);
+    return day.formatRange(at(monday), at(monday + 6));
+  };
+  const split = label => {
+    const groups = [];
+    for (const item of items) {
+      const name = label(played(item));
+      if (groups.at(-1)?.name !== name) groups.push({ name, items: [] });
+      groups.at(-1).items.push(item);
+    }
+    return groups;
+  };
+  const few = (groups, most) => groups.length <= Math.min(most, items.length / 3) && groups;
+  return few(split(week), 6) || few(split(d => month.format(d)), 24) || split(d => String(d.getFullYear()));
+}
+
+// A tin of matcha stands at the start of each period.
+const TIN = `<svg viewBox="0 0 100 124" aria-hidden="true"><rect x="14" y="30" width="72" height="92" rx="5" fill="#55702f"/><rect x="11" y="6" width="78" height="30" rx="7" fill="#6d8c3c"/>
+  <path fill="#3d5220" d="M11 33h78v4H11z"/><rect x="14" y="52" width="72" height="50" fill="#f3ead2"/><path fill="#c9a66b" d="M14 50h72v2H14zM14 102h72v2H14z"/><rect x="11" y="6" width="78" height="116" rx="7" fill="url(#bowl-shade)"/></svg>`;
+
 // `items` as returned by loadBlunders. `open` is called with the one that is clicked.
 export function renderShelf(root, items, open) {
   const day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' });
@@ -49,21 +80,34 @@ export function renderShelf(root, items, open) {
   const dayAndYear = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
   const now = Date.now();
   root.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="bowl-shade"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></linearGradient></svg>`;
-  for (const item of items) {
-    const { puzzle: p, review } = item;
-    const due = review.due <= now, played = new Date(p.game.end * 1000);
+  for (const { name, items: group } of periods([...items].sort((a, b) => played(b) - played(a)))) {
+    if (name) {
+      const tin = document.createElement('h3'), text = document.createElement('span');
+      tin.innerHTML = TIN;
+      text.textContent = name;
+      tin.append(text);
+      root.append(tin);
+    }
+    for (const item of group) root.append(slot(item));
+  }
+
+  function slot(item) {
+    const { puzzle: p, review } = item, site = siteOf(p.game.url).label;
+    const due = review.due <= now, date = played(item);
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = bowl(p.id, due);
-    const label = document.createElement('span'), date = document.createElement('small');
-    label.textContent = `${Math.ceil(p.ply / 2)}${p.color === 'w' ? '.' : '…'} ${p.playedSan}`;
-    date.textContent = (now - played < 300 * 86_400_000 ? day : month).format(played); // a bare date could be any year
-    label.append(date);
+    const label = document.createElement('span');
+    const move = `${Math.ceil(p.ply / 2)}${p.color === 'w' ? '.' : '…'} ${p.playedSan}`;
+    label.append(move, ...[
+      (now - date < 300 * DAY ? day : month).format(date), // a bare date could be any year
+      playerOf(item),
+    ].map(text => Object.assign(document.createElement('small'), { textContent: text })));
     b.append(label);
     const opponent = p.color === 'w' ? ['black', 'blackElo'] : ['white', 'whiteElo'];
-    b.title = [t('versus', { name: p.game[opponent[0]], rating: p.game[opponent[1]] }), dayAndYear.format(played)].join(', ') + (due ? `. ${t('due')}` : '');
-    b.setAttribute('aria-label', `${label.firstChild.data}, ${b.title}`);
+    b.title = [`${playerOf(item)} (${site})`, t('versus', { name: p.game[opponent[0]], rating: p.game[opponent[1]] }), dayAndYear.format(date)].join(', ') + (due ? `. ${t('due')}` : '');
+    b.setAttribute('aria-label', `${move}, ${b.title}`);
     b.onclick = () => open(item);
-    root.append(b);
+    return b;
   }
 }
