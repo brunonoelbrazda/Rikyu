@@ -2,7 +2,7 @@ import { Chess } from './vendor/chess.js';
 import { Chessground } from './vendor/chessground.min.js';
 import * as account from './account.js';
 import { Engine } from './engine.js';
-import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, toMove } from './analysis.js';
+import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, playOn, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, pour, ripple, settle, shake, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
@@ -11,6 +11,7 @@ import { SITES, siteOf } from './sites.js';
 
 const $ = id => document.getElementById(id);
 const DAY = 86_400_000;
+const DEEPER = 2; // extra moves to find after the right one, for people with an account
 const INTERVALS = [1, 3, 7, 21, 60]; // days until the next review, by consecutive successes
 
 const store = {
@@ -29,6 +30,8 @@ let scanning = false;
 let phases = PHASES;  // parts of the game to practise
 let reviews = {};     // puzzle id -> {box, due, tries, wins}
 let current = null;   // puzzle on the board
+let asked = null;     // the position to answer: the puzzle, or a later one in its line
+let path = [];        // moves played since the puzzle's own position
 let failed = false;   // any wrong try, hint or reveal on the current puzzle
 let solved = false;
 let token = 0;        // invalidates async work when the puzzle changes
@@ -91,15 +94,15 @@ async function scan(name, source, filters, phase, shown) {
 
   user = name.toLowerCase();
   player = source.accountKey(name);
-  // Only Pro members have anything saved: their reviews online, and finished analysis in this browser.
-  if (account.me.pro) {
+  // Only people with an account have anything saved: their reviews online, and finished analysis in this browser.
+  if (account.me.email) {
     const kept = await account.loadReviews(player);
     if (stopped()) return;
     ({ reviews, due: older } = kept);
   }
   const todo = [];
   for (const game of games) {
-    const saved = account.me.pro ? store.get(gameKey(player, game)) : null;
+    const saved = account.me.email ? store.get(gameKey(player, game)) : null;
     const known = saved?.v === CONFIG.version ? saved : { v: CONFIG.version, phases: {}, puzzles: [] };
     const missing = phases.filter(k => !known.phases[k]);
     if (missing.length) todo.push({ game, known, missing }); else results.push(known);
@@ -140,7 +143,7 @@ async function scan(name, source, filters, phase, shown) {
           const r = { v: CONFIG.version, phases: { ...known.phases, ...found.phases }, puzzles: [...known.puzzles, ...found.puzzles] };
           partial.delete(game.uuid);
           results.push(r);
-          if (account.me.pro) try { store.set(gameKey(player, game), r); } catch { /* storage full: still usable this session */ }
+          if (account.me.email) try { store.set(gameKey(player, game), r); } catch { /* storage full: still usable this session */ }
         } catch (err) {
           partial.delete(game.uuid);
           if (engine.dead) throw err;
@@ -201,7 +204,7 @@ function record(ok) {
   }
   reviews[current.id] = r;
   seen.add(current.id);
-  if (!account.me.pro) return;
+  if (!account.me.email) return;
   account.save({ account: player, puzzle: current, review: { ...r }, practised: Date.now() }).catch(err => {
     console.warn(err);
     if (!scanning) setStatus(t('saveFailed'), true);
@@ -233,7 +236,7 @@ function nextPuzzle() {
     $('prompt').textContent = t(scanning ? 'looking' : 'nothing');
     $('feedback').replaceChildren(el('p', scanning ? t('lookingMore')
       : !puzzles().length ? phases.length === 1 ? t('noBlundersPart', { part: t(phases[0]) }) : t('noBlunders')
-      : t(account.me.pro ? 'comeBack' : 'doneFree')));
+      : t(account.me.email ? 'comeBack' : 'doneFree')));
     $('actions').replaceChildren();
     // A session just finished is the one moment in the quiz to ask.
     if (!scanning && seen.size) {
@@ -248,7 +251,8 @@ function nextPuzzle() {
 }
 
 function load(p) {
-  current = p; failed = solved = false;
+  current = asked = p; failed = solved = false;
+  path = [];
 
   const g = p.game, days = Math.floor((Date.now() / 1000 - g.end) / 86400);
   const mine = p.color === 'w';
@@ -259,7 +263,7 @@ function load(p) {
   $('context').replaceChildren(recap(p));
   $('feedback').replaceChildren();
   $('promo').hidden = true;
-  setActions([t('hint'), hint], [t('show'), () => { failed = true; reveal(null); }]);
+  ask();
   renderQueue();
 
   // Show the opponent's last move being played, then hand over the board.
@@ -303,7 +307,7 @@ function board(config) {
 }
 
 function showPuzzle() {
-  const p = current, chess = new Chess(p.fen), dests = new Map();
+  const p = asked, chess = new Chess(p.fen), dests = new Map();
   for (const m of chess.moves({ verbose: true })) dests.set(m.from, [...(dests.get(m.from) ?? []), m.to]);
   const color = p.color === 'w' ? 'white' : 'black';
   board({
@@ -314,7 +318,7 @@ function showPuzzle() {
 }
 
 function onMove(from, to) {
-  const piece = new Chess(current.fen).get(from);
+  const piece = new Chess(asked.fen).get(from);
   if (piece.type === 'p' && (to[1] === '8' || to[1] === '1')) {
     ground.set({ movable: { color: undefined } });
     $('promo').hidden = false;
@@ -324,14 +328,14 @@ function onMove(from, to) {
 }
 
 async function attempt(uci) {
-  const p = current, turn = token;
+  const p = asked, turn = token;
   const san = new Chess(p.fen).move(toMove(uci)).san;
   const to = uci.slice(2, 4);
   const after = showMove(p.fen, uci);
   const bestScore = formatEval(p.bestScore, p.color);
 
-  if (uci === p.bestPv[0]) return reveal({ uci, text: t('isBest', { san, score: bestScore }) });
-  if (p.good.includes(uci)) return reveal({ uci, text: t('works', { san, score: formatEval(p.alternatives[p.good.indexOf(uci) - 1].score, p.color), best: p.bestSan, bestScore }) });
+  if (uci === p.bestPv[0]) return found({ uci, text: t('isBest', { san, score: bestScore }) });
+  if (p.good.includes(uci)) return found({ uci, text: t('works', { san, score: formatEval(p.alternatives[p.good.indexOf(uci) - 1].score, p.color), best: p.bestSan, bestScore }) });
 
   let verdict;
   if (uci === p.played) verdict = { win: p.playedWin, score: p.playedScore, reply: { pv: p.replyPv }, fen: after.fen() };
@@ -354,7 +358,7 @@ async function attempt(uci) {
 
   const loss = p.bestWin - verdict.win;
   const score = verdict.score ? formatEval(verdict.score, p.color) : t('checkmate');
-  if (loss <= CONFIG.okLoss) return reveal({ uci, text: t('works', { san, score, best: p.bestSan, bestScore }) });
+  if (loss <= CONFIG.okLoss) return found({ uci, text: t('works', { san, score, best: p.bestSan, bestScore }) });
 
   failed = true;
   const close = loss < 12;
@@ -376,23 +380,57 @@ async function attempt(uci) {
   setActions([t('retry'), retry, true], [t('show'), () => reveal(null)]);
 }
 
-function retry() { later(0, () => {}); clearFx(); $('feedback').replaceChildren(); showPuzzle(); setActions([t('hint'), hint], [t('show'), () => { failed = true; reveal(null); }]); }
+function retry() { later(0, () => {}); clearFx(); $('feedback').replaceChildren(); showPuzzle(); ask(); }
 
 function hint() {
   failed = true;
-  board({ drawable: { autoShapes: [{ orig: current.bestPv[0].slice(0, 2), brush: 'green' }] } });
+  board({ drawable: { autoShapes: [{ orig: asked.bestPv[0].slice(0, 2), brush: 'green' }] } });
   $('feedback').replaceChildren(el('p', t('circled')));
 }
 
-function reveal(success) {
-  const p = current;
+// The blunder itself decides when it comes back; the moves after it are extra.
+function settleReview() {
+  if (solved) return;
   solved = true;
+  record(!failed);
+}
+
+// A right move. People with an account then play the position on for a few more moves.
+async function found(success) {
+  settleReview();
+  if (!account.me.email || path.length >= DEEPER * 2) return reveal(success);
+  const turn = ++token, from = asked;
+  clearFx();
+  celebrate(success.uci);
+  $('feedback').replaceChildren(el('p', success.text, 'good'));
+  $('actions').replaceChildren();
+  renderQueue();
+  let next = null;
+  try {
+    if (!helper || helper.dead) helper = new Engine();
+    [next] = await Promise.all([playOn(helper, from, success.uci), new Promise(done => setTimeout(done, 1300))]);
+  } catch (err) { console.warn(err); }
+  if (turn !== token) return;
+  if (!next) return reveal({ ...success, shown: true });
+  path.push(success.uci, next.reply);
+  asked = next;
+  $('context').replaceChildren();
+  $('prompt').textContent = t('deeper', { n: path.length / 2, total: DEEPER, san: next.replySan });
+  ask();
+  showPuzzle();
+  landing(next.prev[1]);
+}
+
+function ask() { setActions([t('hint'), hint], [t('show'), () => { failed = true; reveal(null); }]); }
+
+function reveal(success) {
+  const p = asked;
+  settleReview();
   $('panel').classList.add('solved'); // hides the question
   token++;
   later(0, () => {});
-  clearFx();
-  record(!failed);
-  if (success) celebrate(success.uci);
+  if (!success?.shown) clearFx();
+  if (success) { if (!success.shown) celebrate(success.uci); }
   else {
     // Back to the position, then play the answer. Either way the right move stays on the board.
     board({ fen: p.fen, lastMove: p.prev ?? undefined, turnColor: p.color === 'w' ? 'white' : 'black', check: new Chess(p.fen).inCheck(), movable: { color: undefined }, ...PLAIN });
@@ -400,22 +438,31 @@ function reveal(success) {
   }
 
   const nodes = [el('p', success ? success.text : t('bestWas', { san: p.bestSan, score: formatEval(p.bestScore, p.color) }), success ? 'good' : 'verdict')];
-  nodes.push(line(t('best', { san: p.bestSan, ...describe(p.bestScore) }), lineMoves(p.fen, p.bestPv)));
-  if (p.alternatives.length) nodes.push(line(t('also'), p.alternatives.map((a, i) =>
-    ({ ...lineMoves(p.fen, [p.good[i + 1]])[0], note: ` (${formatEval(a.score, p.color)})` }))));
-  nodes.push(line(t('played', { san: p.playedSan, ...describe(p.playedScore) }), lineMoves(p.fen, [p.played, ...p.replyPv], 9)));
-  if (p.tags.length) nodes.push(el('p', t('inGame', { tags: p.tags.map(tag => t(tag)).join(', ') })));
-  const from = siteOf(p.game.url);
+  const shown = [...path, success ? success.uci : p.bestPv[0]];
+  // Worth its own row only if it strayed from the engine's line, which follows anyway.
+  if (path.length && shown.some((uci, i) => uci !== current.bestPv[i])) nodes.push(line(t('fullLine'), lineMoves(current.fen, shown)));
+  nodes.push(...lines(current));
+  const from = siteOf(current.game.url);
   const link = Object.assign(el('a', t('openGame', { site: from.label })),
-    { href: from.link(p.game.url, { username: user, color: p.color, ply: p.ply }), target: '_blank', rel: 'noopener' });
+    { href: from.link(current.game.url, { username: user, color: current.color, ply: current.ply }), target: '_blank', rel: 'noopener' });
   const wrap = el('p', ''); wrap.append(link); nodes.push(wrap);
   $('feedback').replaceChildren(...nodes);
   setActions(fromShelf ? [t('toShelf'), openShelf, true] : [t('next'), nextPuzzle, true]);
   renderQueue();
 }
 
+// The blunder explained: what was best, what else worked, and what happened.
+function lines(p) {
+  const nodes = [line(t('best', { san: p.bestSan, ...describe(p.bestScore) }), lineMoves(p.fen, p.bestPv))];
+  if (p.alternatives.length) nodes.push(line(t('also'), p.alternatives.map((a, i) =>
+    ({ ...lineMoves(p.fen, [p.good[i + 1]])[0], note: ` (${formatEval(a.score, p.color)})` }))));
+  nodes.push(line(t('played', { san: p.playedSan, ...describe(p.playedScore) }), lineMoves(p.fen, [p.played, ...p.replyPv], 9)));
+  if (p.tags.length) nodes.push(el('p', t('inGame', { tags: p.tags.map(tag => t(tag)).join(', ') })));
+  return nodes;
+}
+
 function celebrate(uci) {
-  showMove(current.fen, uci, 'right');
+  showMove(asked.fen, uci, 'right');
   const { color } = current;
   later(slideTime(), () => {
     settle($('board'), uci.slice(2, 4));
@@ -467,6 +514,8 @@ async function openShelf() {
 
 function openBowl({ account: owner, puzzle, review }) {
   session++;
+  token++;
+  clearFx();
   fromShelf = true;
   scanning = false;
   results = []; older = []; partial = new Map(); seen = new Set();
@@ -486,23 +535,21 @@ function openBowl({ account: owner, puzzle, review }) {
 const note = text => { $('account-note').textContent = text; };
 
 function renderAccount() {
-  const { email, pro } = account.me;
+  const { email } = account.me;
   $('me').hidden = false;
-  $('me').lastElementChild.textContent = t(pro ? 'shelf' : email ? 'account' : 'signIn');
+  $('me').lastElementChild.textContent = t(email ? 'shelf' : 'signIn');
   $('me').setAttribute('aria-label', $('me').textContent);
-  $('to-shelf').hidden = !pro;
+  $('to-shelf').hidden = !email;
   $('signed-out').hidden = !!email || !account.configured;
-  $('signed-in').hidden = !email;
-  $('who').textContent = t('signedInAs', { email });
-  for (const o of document.querySelectorAll('option[data-pro]')) {
-    o.textContent = (o.dataset.t ? t(o.dataset.t, { n: o.dataset.n }) : o.value) + (pro ? '' : ' · Pro');
+  for (const o of document.querySelectorAll('option[data-account]')) {
+    o.textContent = (o.dataset.t ? t(o.dataset.t, { n: o.dataset.n }) : o.value) + (email ? '' : ` · ${t('signIn')}`);
   }
 }
 
-// Without Pro, a choice that needs it goes back to the nearest free one.
+// Without an account, a choice that needs it goes back to the nearest free one.
 const FREE = { count: '50', age: '90' };
 function unlock(id) {
-  if (account.me.pro || !('pro' in $(id).selectedOptions[0].dataset)) return true;
+  if (account.me.email || !('account' in $(id).selectedOptions[0].dataset)) return true;
   $(id).value = FREE[id];
   return false;
 }
@@ -516,7 +563,7 @@ function openAccount(message = '') {
 
 async function signedIn() {
   renderAccount();
-  if (!account.me.pro) return;
+  if (!account.me.email) return;
   await bringAlong().catch(err => console.warn(err)); // tried again next time
 }
 
@@ -557,10 +604,10 @@ async function step(trigger, action) {
 
 $('to-shelf').onclick = openShelf;
 $('to-board').onclick = () => { show('play'); ground?.redrawAll(); };
-$('me').onclick = () => account.me.pro ? openShelf() : openAccount();
+$('me').onclick = () => account.me.email ? openShelf() : openAccount();
 $('account-close').onclick = () => $('account').close();
 $('account').onclick = e => { if (e.target === $('account')) $('account').close(); };
-$('leave').onclick = $('leave-account').onclick = leave;
+$('leave').onclick = leave;
 $('google').onclick = () => step($('google'), account.withGoogle);
 $('email-form').onsubmit = e => {
   e.preventDefault();
@@ -578,7 +625,7 @@ $('code-form').onsubmit = e => {
   step(e.submitter, async () => {
     await account.enterCode($('email').value.trim(), $('code').value.replace(/\s/g, ''));
     await signedIn();
-    if (account.me.pro) $('account').close();
+    if (account.me.email) $('account').close();
   });
 };
 for (const id of Object.keys(FREE)) $(id).addEventListener('change', () => { if (!unlock(id)) openAccount(); });
@@ -614,9 +661,6 @@ function describe(score) {
 
 // ---------- start screen ----------
 
-const again = $('quotes').firstElementChild.cloneNode(true);
-again.setAttribute('aria-hidden', 'true');
-$('quotes').append(again);
 translatePage();
 for (const [code, [name, flag]] of Object.entries(LANGUAGES)) {
   const b = button(name, () => {

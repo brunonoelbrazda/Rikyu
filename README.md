@@ -13,12 +13,12 @@ Needs Python 3 and a modern browser, nothing to install.
 - `recap.js`: the clock and evaluation bar that replay the blunder.
 - `i18n.js`: all text on the site, in English, Spanish, German, Hindi, Russian and Italian.
 - `account.js`: signing in and saved blunders, through the Supabase project in `config.js`. `supabase/schema.sql` creates its tables and access rules.
-- `shelf.js`: the shelf of tea bowls, one for every blunder a Pro member practised.
+- `shelf.js`: the shelf of tea bowls, one for every blunder someone with an account practised.
 - `serve.py`: static file server, plus a fallback relay to chess.com's public API.
 
 The start screen defaults to the 25 newest games that are at least 7 days old; the cog changes that, and can narrow practice to one part of the game. The opening is moves 1 to 15 (the first 5 are never analysed), the endgame starts once 6 or fewer queens, rooks, bishops and knights are left in total, and the middlegame is everything between. The background is `landing.webp`, made from `landing.jpeg` with `cwebp -q 80 -resize 2400 0`.
 
-Without an account nothing is kept but the settings. For Pro members, practised blunders and their review schedule are saved in Supabase, and finished analysis in the browser's localStorage.
+Without an account nothing is kept but the settings. For people with a free account, practised blunders and their review schedule are saved in Supabase, and finished analysis in the browser's localStorage. They also play each blunder two moves deeper: after the right move the engine answers, and the next move has to be found too.
 
 ## Putting it online
 

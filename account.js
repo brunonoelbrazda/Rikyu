@@ -1,4 +1,4 @@
-// Signing in, and the blunders Pro members keep. No other file talks to Supabase.
+// Signing in, and the blunders people with an account keep. No other file talks to Supabase.
 import { GOOGLE_CLIENT_ID, SUPABASE_KEY, SUPABASE_URL } from './config.js';
 
 const SESSION = 'bt:auth'; // where the browser remembers who is signed in
@@ -6,7 +6,7 @@ const GOOGLE = 'bt:google'; // what was sent to Google, to recognise its answer
 const PAGE = 500;
 
 export const configured = !!SUPABASE_URL;
-export const me = { email: '', pro: false };
+export const me = { email: '' }; // empty until someone signs in
 
 let client = null, connecting = null;
 
@@ -29,10 +29,6 @@ const checked = ({ data, error }) => { if (error) throw error; return data; };
 async function refresh() {
   const { session } = checked(await client.auth.getSession());
   me.email = session?.user.email ?? '';
-  me.pro = false;
-  if (!session) return;
-  const profile = checked(await client.from('profiles').select('pro_until').maybeSingle());
-  me.pro = new Date(profile?.pro_until ?? 0) > new Date();
 }
 
 // Picks up an earlier session, the return from Google, or an emailed link.
@@ -98,7 +94,7 @@ export async function enterCode(email, token) {
 }
 export async function signOut() {
   await client.auth.signOut({ scope: 'local' });
-  me.email = ''; me.pro = false;
+  me.email = '';
 }
 
 // ---------- saved blunders ----------

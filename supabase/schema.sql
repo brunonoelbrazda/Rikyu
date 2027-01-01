@@ -1,6 +1,6 @@
 -- Rikyu's database. Paste into Supabase's SQL editor and run. Safe to run again.
 
--- Who has Pro. People can read their own row; only the server (and you, in the dashboard) can change it.
+-- Who has Pro. Not used while accounts are free. People can read their own row; only the server (and you, in the dashboard) can change it.
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users on delete cascade,
   pro_until timestamptz
@@ -48,6 +48,7 @@ alter table public.blunders enable row level security;
 revoke all on public.blunders from anon, authenticated;
 grant select, insert, update, delete on public.blunders to authenticated;
 drop policy if exists "pro members keep their own blunders" on public.blunders;
-create policy "pro members keep their own blunders" on public.blunders for all to authenticated
-  using (user_id = (select auth.uid()) and (select public.is_pro()))
-  with check (user_id = (select auth.uid()) and (select public.is_pro()));
+drop policy if exists "people keep their own blunders" on public.blunders;
+create policy "people keep their own blunders" on public.blunders for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));

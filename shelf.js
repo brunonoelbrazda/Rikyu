@@ -1,4 +1,4 @@
-// The shelf of tea bowls: one for every blunder a Pro member has practised.
+// The shelf of tea bowls: one for every blunder someone with an account has practised.
 import { lang, t } from './i18n.js';
 
 // [glaze, clay showing below it]

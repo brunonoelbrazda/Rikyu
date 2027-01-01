@@ -63,6 +63,31 @@ export async function judgeMove(engine, fen, uci, nodes = CONFIG.checkNodes) {
 
 export const toMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
+// What to answer in `fen`: the best move and line, and every move that is about as good.
+export async function findAnswers(engine, fen) {
+  const best = await engine.search(fen, { nodes: CONFIG.checkNodes, multipv: 3 });
+  const bestWin = winPct(best[0]);
+  const san = l => new Chess(fen).move(toMove(l.pv[0])).san;
+  const good = best.filter(l => bestWin - winPct(l) <= CONFIG.okLoss);
+  return {
+    bestSan: san(best[0]), bestWin, bestScore: scoreOf(best[0]), bestPv: best[0].pv.slice(0, 8),
+    good: good.map(l => l.pv[0]),
+    alternatives: good.slice(1).map(l => ({ san: san(l), score: scoreOf(l) })),
+  };
+}
+
+// The next question after answering `asked` with `uci`: the engine's reply, and what to play then.
+// Null when the game is over.
+export async function playOn(engine, asked, uci) {
+  const chess = new Chess(asked.fen);
+  chess.move(toMove(uci));
+  if (terminalPct(chess) !== null) return null;
+  const reply = (uci === asked.bestPv[0] && asked.bestPv[1]) || (await engine.search(chess.fen(), { nodes: CONFIG.checkNodes }))[0].pv[0];
+  const { san } = chess.move(toMove(reply));
+  if (terminalPct(chess) !== null) return null;
+  return { fen: chess.fen(), color: asked.color, prev: [reply.slice(0, 2), reply.slice(2, 4)], reply, replySan: san, ...await findAnswers(engine, chess.fen()) };
+}
+
 // The moves of an engine line, each with the position it is played in: [{number, san, uci, fen}].
 export function lineMoves(fen, pv, max = 8) {
   const chess = new Chess(fen);
@@ -148,22 +173,20 @@ export async function analyseGame(engine, game, username, phases = PHASES, onPuz
 
     // Careful look: confirm with a deeper search, and find every acceptable answer.
     const played = m.from + m.to + (m.promotion || '');
-    const best = await engine.search(m.before, { nodes: CONFIG.checkNodes, multipv: 3 });
-    const bestWin = winPct(best[0]);
+    const answers = await findAnswers(engine, m.before);
     const after = await judgeMove(engine, m.before, played);
-    if (best[0].pv[0] === played || bestWin - after.win < CONFIG.blunderDrop) continue;
+    if (answers.bestPv[0] === played || answers.bestWin - after.win < CONFIG.blunderDrop) continue;
 
-    const bestMove = new Chess(m.before).move(toMove(best[0].pv[0]));
+    const bestMove = new Chess(m.before).move(toMove(answers.bestPv[0]));
     const reply = after.reply && new Chess(m.after).move(toMove(after.reply.pv[0]));
     const tags = [];
-    if (best[0].mate > 0) tags.push('missed mate');
+    if (answers.bestScore.mate > 0) tags.push('missed mate');
     else if (bestMove.captured) tags.push('missed capture');
     if (after.reply?.mate > 0) tags.push('allowed mate');
     else if (reply?.captured) tags.push('allowed capture');
     if (time.low) tags.push('low on time');
     else if (time.spent !== undefined && time.spent < 3) tags.push('played fast');
 
-    const good = best.filter(l => bestWin - winPct(l) <= CONFIG.okLoss);
     const puzzle = {
       id: `${game.uuid}:${i}`,
       ply: i + 1,
@@ -173,10 +196,8 @@ export async function analyseGame(engine, game, username, phases = PHASES, onPuz
       color: me, phase, tags,
       clock: time.clock ?? null, spent: time.spent ?? null, low: !!time.low,
       played, playedSan: m.san, playedWin: after.win, playedScore: after.score, replyPv: after.reply?.pv.slice(0, 8) ?? [],
-      bestSan: bestMove.san, bestWin, bestScore: scoreOf(best[0]), bestPv: best[0].pv.slice(0, 8),
-      good: good.map(l => l.pv[0]),
-      alternatives: good.slice(1).map(l => ({ san: new Chess(m.before).move(toMove(l.pv[0])).san, score: scoreOf(l) })),
-      drop: bestWin - after.win,
+      ...answers,
+      drop: answers.bestWin - after.win,
       game: {
         url: game.url, end: game.end_time, timeClass: game.time_class,
         white: game.white.username, whiteElo: game.white.rating,
