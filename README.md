@@ -9,7 +9,8 @@ Needs Python 3 and a modern browser, nothing to install.
 - `analysis.js`: finds blunders. Thresholds and search effort are in `CONFIG` at the top; bump `version` after changing them to re-analyse saved games.
 - `engine.js`: runs Stockfish 19 lite (WebAssembly) in web workers.
 - `app.js`: the quiz, review schedule and statistics.
-- `effects.js`: the board's ripples and piece movements, drawn over chessground.
+- `effects.js`: the board's ripples and piece movements, drawn over chessground, and the broom that clears the shelf.
+- `roji.js`: the walk along the garden path to the tea house, on the way to the shelf.
 - `recap.js`: the clock and evaluation bar that replay the blunder.
 - `i18n.js`: all text on the site, in English, Spanish, German, Hindi, Russian and Italian.
 - `account.js`: signing in and saved blunders, through the Supabase project in `config.js`. `supabase/schema.sql` creates its tables and access rules.

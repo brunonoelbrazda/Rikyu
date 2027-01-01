@@ -2,6 +2,7 @@
 // {name} marks a value that is filled in.
 const TEXT = {
   en: {
+    clear: 'Clear bowls', clearTitle: 'Clear these bowls?', clearCount: 'Bowls to clear: {n} of {total}.', clearText: 'These blunders and their reviews leave your history for good.', clearNo: 'Keep them', clearYes: 'Clear', clearFailed: 'Could not clear your bowls. {error}',
     player: 'Player', allPlayers: 'All players', shelfNone: 'No bowls here. Try another filter.',
     accountTitle: 'Your free account', perk4: 'Go two moves deeper on every blunder you solve',
     deeper: 'Go deeper, {n} of {total}: the reply is {san}. What do you play now?', fullLine: 'The full line',
@@ -46,10 +47,11 @@ const TEXT = {
     sendEmail: 'Email me a sign-in link', sent: 'We emailed {email}. Open the link in this browser, or type the code if there is one.', code: 'Code',
     signOut: 'Sign out',
     signInFailed: 'That did not work. {error}', linkFailed: 'That sign-in link did not work. Use a new one, in the browser where you asked for it.', restoreFailed: 'Could not reach your account. {error}',
-    saveFailed: 'Your progress is not saved yet. It will be tried again after the next position.', shelfFailed: 'Could not load your bowls. {error}', shelfEmpty: 'Your shelf is still empty. Every blunder you practise becomes a bowl here.',
+    saveFailed: 'Your progress is not saved yet. It will be tried again after the next position.', shelfFailed: 'Could not load your bowls. {error}', shelfEmpty: 'Your shelf is empty. Every blunder you practise becomes a bowl here.',
     due: 'Due for review', toShelf: 'Back to the shelf', doneFree: 'You have practised all of these. Go back to the start and pick more games.',
   },
   es: {
+    clear: 'Vaciar cuencos', clearTitle: '¿Vaciar estos cuencos?', clearCount: 'Cuencos que se borrarán: {n} de {total}.', clearText: 'Estos errores y sus repasos desaparecerán de tu historial para siempre.', clearNo: 'Conservarlos', clearYes: 'Vaciar', clearFailed: 'No se pudieron borrar tus cuencos. {error}',
     player: 'Jugador', allPlayers: 'Todos los jugadores', shelfNone: 'Aquí no hay cuencos. Prueba otro filtro.',
     accountTitle: 'Tu cuenta gratuita', perk4: 'Profundiza dos jugadas más en cada error que resuelvas',
     deeper: 'Más a fondo, {n} de {total}: la respuesta es {san}. ¿Qué juegas ahora?', fullLine: 'La línea completa',
@@ -94,10 +96,11 @@ const TEXT = {
     sendEmail: 'Envíame un enlace de acceso', sent: 'Hemos escrito a {email}. Abre el enlace en este navegador, o escribe el código si aparece.', code: 'Código',
     signOut: 'Cerrar sesión',
     signInFailed: 'No ha funcionado. {error}', linkFailed: 'Ese enlace de acceso no ha funcionado. Usa uno nuevo en el mismo navegador donde lo pediste.', restoreFailed: 'No se pudo acceder a tu cuenta. {error}',
-    saveFailed: 'Tu progreso aún no se ha guardado. Se intentará de nuevo tras la siguiente posición.', shelfFailed: 'No se pudieron cargar tus cuencos. {error}', shelfEmpty: 'Tu estante aún está vacío. Cada error que practiques será un cuenco aquí.',
+    saveFailed: 'Tu progreso aún no se ha guardado. Se intentará de nuevo tras la siguiente posición.', shelfFailed: 'No se pudieron cargar tus cuencos. {error}', shelfEmpty: 'Tu estante está vacío. Cada error que practiques será un cuenco aquí.',
     due: 'Toca repasar', toShelf: 'Volver al estante', doneFree: 'Ya has practicado todas. Vuelve al inicio y elige más partidas.',
   },
   de: {
+    clear: 'Schalen abräumen', clearTitle: 'Diese Schalen abräumen?', clearCount: 'Schalen, die gelöscht werden: {n} von {total}.', clearText: 'Diese Patzer und ihre Wiederholungen verschwinden endgültig aus deinem Verlauf.', clearNo: 'Behalten', clearYes: 'Abräumen', clearFailed: 'Deine Schalen konnten nicht abgeräumt werden. {error}',
     player: 'Spieler', allPlayers: 'Alle Spieler', shelfNone: 'Hier stehen keine Schalen. Wähle einen anderen Filter.',
     accountTitle: 'Dein kostenloses Konto', perk4: 'Geh bei jedem gelösten Patzer zwei Züge tiefer',
     deeper: 'Tiefer, {n} von {total}: Die Antwort ist {san}. Was spielst du jetzt?', fullLine: 'Die ganze Variante',
@@ -142,10 +145,11 @@ const TEXT = {
     sendEmail: 'Anmeldelink per E-Mail', sent: 'Wir haben an {email} geschrieben. Öffne den Link in diesem Browser, oder gib den Code ein, falls einer dabei ist.', code: 'Code',
     signOut: 'Abmelden',
     signInFailed: 'Das hat nicht geklappt. {error}', linkFailed: 'Dieser Anmeldelink hat nicht funktioniert. Nutze einen neuen, im selben Browser, in dem du ihn angefordert hast.', restoreFailed: 'Dein Konto ist nicht erreichbar. {error}',
-    saveFailed: 'Dein Fortschritt ist noch nicht gespeichert. Nach der nächsten Stellung wird es erneut versucht.', shelfFailed: 'Deine Schalen konnten nicht geladen werden. {error}', shelfEmpty: 'Dein Regal ist noch leer. Jeder geübte Patzer wird hier zu einer Schale.',
+    saveFailed: 'Dein Fortschritt ist noch nicht gespeichert. Nach der nächsten Stellung wird es erneut versucht.', shelfFailed: 'Deine Schalen konnten nicht geladen werden. {error}', shelfEmpty: 'Dein Regal ist leer. Jeder geübte Patzer wird hier zu einer Schale.',
     due: 'Wiederholung fällig', toShelf: 'Zurück zum Regal', doneFree: 'Du hast alle geübt. Geh zum Start und wähle weitere Partien.',
   },
   hi: {
+    clear: 'प्याले हटाएँ', clearTitle: 'ये प्याले हटाएँ?', clearCount: 'हटाए जाने वाले प्याले: {total} में से {n}।', clearText: 'ये गलतियाँ और इनके दोहराव आपके इतिहास से हमेशा के लिए हट जाएँगे।', clearNo: 'रहने दें', clearYes: 'हटाएँ', clearFailed: 'आपके प्याले हटाए नहीं जा सके। {error}',
     player: 'खिलाड़ी', allPlayers: 'सभी खिलाड़ी', shelfNone: 'यहाँ कोई प्याला नहीं है। दूसरा फ़िल्टर आज़माएँ।',
     accountTitle: 'आपका मुफ़्त खाता', perk4: 'हल की गई हर गलती में दो चाल और गहरे जाएँ',
     deeper: 'और गहरे, {total} में से {n}: जवाब है {san}। अब आप क्या खेलेंगे?', fullLine: 'पूरी लाइन',
@@ -190,10 +194,11 @@ const TEXT = {
     sendEmail: 'साइन-इन लिंक ईमेल करें', sent: 'हमने {email} पर ईमेल भेजा है। लिंक इसी ब्राउज़र में खोलें, या कोड हो तो उसे लिखें।', code: 'कोड',
     signOut: 'साइन आउट',
     signInFailed: 'यह नहीं हो सका। {error}', linkFailed: 'यह साइन-इन लिंक काम नहीं आया। नया लिंक उसी ब्राउज़र में खोलें जहाँ आपने उसे माँगा था।', restoreFailed: 'आपके खाते से संपर्क नहीं हो सका। {error}',
-    saveFailed: 'आपकी प्रगति अभी सहेजी नहीं गई है। अगली स्थिति के बाद फिर कोशिश होगी।', shelfFailed: 'आपके प्याले लोड नहीं हो सके। {error}', shelfEmpty: 'आपकी शेल्फ़ अभी ख़ाली है। अभ्यास की गई हर गलती यहाँ एक प्याला बनती है।',
+    saveFailed: 'आपकी प्रगति अभी सहेजी नहीं गई है। अगली स्थिति के बाद फिर कोशिश होगी।', shelfFailed: 'आपके प्याले लोड नहीं हो सके। {error}', shelfEmpty: 'आपकी शेल्फ़ ख़ाली है। अभ्यास की गई हर गलती यहाँ एक प्याला बनती है।',
     due: 'दोहराने का समय', toShelf: 'शेल्फ़ पर लौटें', doneFree: 'आपने इन सबका अभ्यास कर लिया है। शुरुआत पर लौटकर और बाज़ियाँ चुनें।',
   },
   ru: {
+    clear: 'Убрать чаши', clearTitle: 'Убрать эти чаши?', clearCount: 'Будет удалено чаш: {n} из {total}.', clearText: 'Эти зевки и их повторения навсегда исчезнут из вашей истории.', clearNo: 'Оставить', clearYes: 'Убрать', clearFailed: 'Не удалось убрать ваши чаши. {error}',
     player: 'Игрок', allPlayers: 'Все игроки', shelfNone: 'Здесь нет чаш. Попробуйте другой фильтр.',
     accountTitle: 'Ваш бесплатный аккаунт', perk4: 'Углубляйтесь ещё на два хода в каждом решённом зевке',
     deeper: 'Глубже, {n} из {total}: ответ {san}. Как вы сыграете теперь?', fullLine: 'Весь вариант',
@@ -238,10 +243,11 @@ const TEXT = {
     sendEmail: 'Прислать ссылку для входа', sent: 'Мы написали на {email}. Откройте ссылку в этом браузере или введите код, если он есть в письме.', code: 'Код',
     signOut: 'Выйти',
     signInFailed: 'Не получилось. {error}', linkFailed: 'Эта ссылка для входа не сработала. Запросите новую и откройте её в том же браузере.', restoreFailed: 'Не удалось связаться с вашим аккаунтом. {error}',
-    saveFailed: 'Прогресс пока не сохранён. Попробуем снова после следующей позиции.', shelfFailed: 'Не удалось загрузить ваши чаши. {error}', shelfEmpty: 'Ваша полка пока пуста. Каждый разобранный зевок станет здесь чашей.',
+    saveFailed: 'Прогресс пока не сохранён. Попробуем снова после следующей позиции.', shelfFailed: 'Не удалось загрузить ваши чаши. {error}', shelfEmpty: 'Ваша полка пуста. Каждый разобранный зевок станет здесь чашей.',
     due: 'Пора повторить', toShelf: 'Назад к полке', doneFree: 'Вы разобрали все позиции. Вернитесь в начало и выберите другие партии.',
   },
   it: {
+    clear: 'Svuota lo scaffale', clearTitle: 'Togliere queste ciotole?', clearCount: 'Ciotole da eliminare: {n} di {total}.', clearText: 'Questi errori e i loro ripassi spariranno per sempre dalla tua cronologia.', clearNo: 'Tienile', clearYes: 'Togli', clearFailed: 'Impossibile togliere le tue ciotole. {error}',
     player: 'Giocatore', allPlayers: 'Tutti i giocatori', shelfNone: 'Qui non ci sono ciotole. Prova un altro filtro.',
     accountTitle: 'Il tuo account gratuito', perk4: 'Vai due mosse più a fondo in ogni errore che risolvi',
     deeper: 'Più a fondo, {n} di {total}: la risposta è {san}. Cosa giochi ora?', fullLine: 'La linea completa',
@@ -286,7 +292,7 @@ const TEXT = {
     sendEmail: 'Inviami un link di accesso', sent: 'Abbiamo scritto a {email}. Apri il link in questo browser, oppure inserisci il codice se presente.', code: 'Codice',
     signOut: 'Esci',
     signInFailed: 'Non ha funzionato. {error}', linkFailed: 'Quel link di accesso non ha funzionato. Usane uno nuovo, nello stesso browser in cui lo hai richiesto.', restoreFailed: 'Impossibile raggiungere il tuo account. {error}',
-    saveFailed: 'I tuoi progressi non sono ancora salvati. Si riproverà dopo la prossima posizione.', shelfFailed: 'Impossibile caricare le tue ciotole. {error}', shelfEmpty: 'Il tuo scaffale è ancora vuoto. Ogni errore su cui ti alleni diventa una ciotola qui.',
+    saveFailed: 'I tuoi progressi non sono ancora salvati. Si riproverà dopo la prossima posizione.', shelfFailed: 'Impossibile caricare le tue ciotole. {error}', shelfEmpty: 'Il tuo scaffale è vuoto. Ogni errore su cui ti alleni diventa una ciotola qui.',
     due: 'Da ripassare', toShelf: 'Torna allo scaffale', doneFree: 'Ti sei allenato su tutte. Torna all’inizio e scegli altre partite.',
   },
 };

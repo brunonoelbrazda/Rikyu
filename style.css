@@ -177,6 +177,20 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
 #account > #account-note { margin: 0; }
 #account-note:empty { display: none; }
 
+/* Clearing the shelf */
+#clearing { width: min(380px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgb(40 28 10 / .45); }
+#clearing::backdrop { background: rgb(50 38 20 / .45); }
+#clearing p { margin: 10px 0 0; }
+#clearing div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+#clear-yes { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+.broom { position: fixed; left: 0; z-index: 40; width: 150px; pointer-events: none; transform-origin: 50% 0; filter: drop-shadow(0 8px 6px rgb(15 8 0 / .4)); }
+#bowls { position: relative; }
+.leaf { position: absolute; width: 26px; margin-left: -13px; pointer-events: none; filter: drop-shadow(0 2px 1px rgb(15 8 0 / .5)); }
+
+/* The path to the tea house */
+.roji { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
+.roji svg { display: block; }
+
 /* Plain text pages */
 .page { max-width: 660px; padding: 40px 20px 60px; }
 .page h1 { margin: 0; line-height: 1.2; }
@@ -199,6 +213,8 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
 #shelf-phase label:has(:focus-visible) { outline: 2px solid var(--accent); }
 #shelf-phase input { position: absolute; opacity: 0; pointer-events: none; min-height: 0; }
 #shelf-player { min-width: 0; max-width: 100%; }
+#clear { margin-left: auto; padding: 8px 0; border: 0; background: none; color: var(--muted); }
+#clear:hover:not(:disabled) { color: var(--bad); }
 #shelf-note { margin: -14px 0 34px; }
 #shelf-note:empty { display: none; }
 #cabinet {

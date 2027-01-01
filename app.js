@@ -3,9 +3,10 @@ import { Chessground } from './vendor/chessground.min.js';
 import * as account from './account.js';
 import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, playOn, toMove } from './analysis.js';
-import { MOVE_MS, clearFx, pour, ripple, settle, shake, washIn } from './effects.js';
+import { MOVE_MS, clearFx, fallenLeaves, pour, ripple, settle, shake, sweep, washIn } from './effects.js';
 import { recap } from './recap.js';
 import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.js';
+import { walk } from './roji.js';
 import { playerOf, renderShelf } from './shelf.js';
 import { SITES, siteOf } from './sites.js';
 
@@ -41,6 +42,8 @@ let helper = null;    // engine that judges the user's tries
 let seen = new Set(); // puzzles finished in this session
 let fromShelf = false; // the puzzle was opened from the shelf
 let bowls = [];        // everything on the shelf
+let shown = [];        // the bowls that pass the filters
+let walked = false;    // the path to the tea house is only walked once per visit
 let session = 0;       // a scan stops once this has moved on
 
 // ---------- scanning ----------
@@ -506,7 +509,10 @@ async function openShelf() {
   }
   $('shelf-note').textContent = '';
   $('bowls').replaceChildren();
-  show('shelf');
+  $('sieve').hidden = true;
+  const arrive = () => { show('shelf'); scrollTo(0, 0); };
+  if (walked || fromShelf) arrive(); else walk(arrive);
+  walked = true;
   try {
     await account.save(); // anything a lost connection left behind
     bowls = await account.loadBlunders();
@@ -527,9 +533,29 @@ function listPlayers() {
 
 function fillShelf() {
   const phase = document.querySelector('[name=shelf-phase]:checked').value, who = $('shelf-player').value;
-  const shown = bowls.filter(b => (phase === 'all' || b.puzzle.phase === phase) && (!who || b.account === who));
+  shown = bowls.filter(b => (phase === 'all' || b.puzzle.phase === phase) && (!who || b.account === who));
   renderShelf($('bowls'), shown, openBowl);
   $('shelf-note').textContent = shown.length ? '' : t(bowls.length ? 'shelfNone' : 'shelfEmpty');
+  $('clear').hidden = !shown.length;
+}
+
+// Clears the bowls that are on show, so the filters also choose what goes.
+async function clearShelf() {
+  const gone = new Set(shown);
+  $('clearing').close();
+  $('clear').disabled = true;
+  try {
+    await account.remove(shown);
+    for (const { puzzle } of gone) delete reviews[puzzle.id]; // a practice session may still be going on
+    await sweep($('bowls'));
+    bowls = bowls.filter(b => !gone.has(b));
+    document.querySelector('[name=shelf-phase][value=all]').checked = true;
+    $('shelf-player').value = '';
+    listPlayers();
+    fillShelf();
+    if (!bowls.length) fallenLeaves($('bowls'));
+  } catch (err) { $('shelf-note').textContent = t('clearFailed', { error: err.message }); }
+  $('clear').disabled = false;
 }
 
 function openBowl({ account: owner, puzzle, review }) {
@@ -624,6 +650,12 @@ async function step(trigger, action) {
 }
 
 $('sieve').onchange = fillShelf;
+$('clear').onclick = () => {
+  $('clear-count').textContent = t('clearCount', { n: shown.length, total: bowls.length });
+  $('clearing').showModal();
+};
+$('clear-yes').onclick = clearShelf;
+$('clear-no').onclick = () => $('clearing').close();
 $('to-shelf').onclick = openShelf;
 $('to-board').onclick = () => { show('play'); ground?.redrawAll(); };
 $('me').onclick = () => account.me.email ? openShelf() : openAccount();

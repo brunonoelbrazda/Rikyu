@@ -127,6 +127,15 @@ export async function loadBlunders() {
   return rows.map(r => ({ account: r.account, puzzle: r.puzzle, review: review(r), practised: Date.parse(r.practised_at) }));
 }
 
+// Takes blunders out of the history, a few at a time as their ids travel in the address.
+export async function remove(items) {
+  for (let i = 0; i < items.length; i += 100) {
+    const ids = items.slice(i, i + 100).map(item => item.puzzle.id);
+    for (const id of ids) unsaved.delete(id);
+    checked(await client.from('blunders').delete().in('id', ids));
+  }
+}
+
 const unsaved = new Map(); // kept until the database has them, so a lost connection loses nothing
 
 export async function save(...items) {

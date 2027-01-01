@@ -75,10 +75,17 @@
       <label><input type="radio" name="shelf-phase" value="endgame"><span data-t="endgame">Endgame</span></label>
     </div>
     <select id="shelf-player" data-t-label="player" aria-label="Player"></select>
+    <button id="clear" type="button" data-t="clear">Clear bowls</button>
   </div>
   <p id="shelf-note" role="status"></p>
   <div id="cabinet"><div id="bowls"></div><div id="drawers" aria-hidden="true"><i></i><i></i><i></i></div></div>
 </section>
+<dialog id="clearing" aria-labelledby="clear-title">
+  <h2 id="clear-title" data-t="clearTitle">Clear these bowls?</h2>
+  <p id="clear-count"></p>
+  <p data-t="clearText">These blunders and their reviews leave your history for good.</p>
+  <div><button id="clear-no" type="button" data-t="clearNo" autofocus>Keep them</button><button id="clear-yes" type="button" data-t="clearYes">Clear</button></div>
+</dialog>
 <dialog id="account" aria-labelledby="account-title">
   <button id="account-close" type="button" data-t-label="close" aria-label="Close">×</button>
   <h2 id="account-title" data-t="accountTitle">Your free account</h2>

@@ -79,3 +79,51 @@ export async function pour(change) {
   cover.style.pointerEvents = 'none';
   wait(950).then(() => cover.remove());
 }
+
+// ---------- clearing the shelf ----------
+
+const twigs = Array.from({ length: 15 }, (_, i) => `<path d="M60 196Q${60 + (i - 7) * 4} 240 ${60 + (i - 7) * 8 - 10} ${300 - Math.abs(i - 7) * 3}"/>`).join('');
+const BROOM = `<svg viewBox="0 0 120 310" aria-hidden="true"><path stroke="#c9a65c" stroke-width="9" stroke-linecap="round" d="M60 8V206"/><path stroke="#98763a" stroke-width="2" d="M55 50h10M55 96h10M55 142h10"/>
+  <g fill="none" stroke="#7a5a34" stroke-width="5" stroke-linecap="round">${twigs}</g><path stroke="#3b3a36" stroke-width="5" d="M49 204h22M46 216h28"/></svg>`;
+const MAPLE = 'M0 10L-2 3-9 5-7 1-13-3-7-4-8-9-3-6 0-14 3-6 8-9 7-4 13-3 7 1 9 5 2 3Z';
+
+// A bamboo broom sweeps everything in `shelf` away. Resolves when it is empty.
+export async function sweep(shelf) {
+  if (still) return;
+  const SWEEP = 1300;
+  const broom = document.createElement('div');
+  broom.className = 'broom';
+  broom.setAttribute('aria-hidden', 'true');
+  broom.innerHTML = BROOM;
+  const area = shelf.getBoundingClientRect(), top = Math.max(0, area.top), bottom = Math.min(innerHeight, area.bottom);
+  broom.style.top = `${(top + bottom) / 2 - 190}px`;
+  document.body.append(broom);
+  const from = area.left - 150, way = area.width + 190;
+  const x = Array.from({ length: 9 }, (_, i) => ({ transform: `translateX(${from + way * i / 8}px) rotate(${i % 2 ? -14 : 12}deg)`, opacity: i === 8 ? 0 : 1, easing: 'ease-in-out' }));
+  broom.animate(x, { duration: SWEEP, fill: 'both' });
+  for (const thing of shelf.querySelectorAll(':scope > button, :scope > h3')) {
+    const r = thing.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) continue; // nobody sees it go
+    const turn = 50 + Math.random() * 70;
+    thing.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(60px, -14px) rotate(${turn * .4}deg)`, opacity: 1, offset: .4 }, { transform: `translate(150px, 46px) rotate(${turn}deg)`, opacity: 0 }],
+      { duration: 520, delay: SWEEP * (r.left + r.width / 2 - from - 60) / way, easing: 'ease-out', fill: 'forwards' });
+  }
+  await wait(SWEEP + 350);
+  broom.remove();
+}
+
+// Rikyu is said to have swept a garden spotless, then shaken a maple so that a few leaves fell.
+export function fallenLeaves(shelf) {
+  if (still) return;
+  ['#b5482a', '#c9772e', '#a63d2f', '#d09a3a', '#b5482a'].forEach((color, i) => {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.innerHTML = `<svg viewBox="-15 -16 30 32" aria-hidden="true"><path fill="${color}" d="${MAPLE}"/><path stroke="${color}" stroke-width="1.5" d="M0 8v7"/></svg>`;
+    leaf.style.left = `${[16, 38, 55, 71, 88][i]}%`;
+    leaf.style.top = `calc(var(--row) * ${[1, 2, 1, 3, 2][i]} - var(--plank) - 19px)`;
+    shelf.append(leaf);
+    const at = (dx, dy, turn) => `translate(${dx}px, ${dy}px) rotate(${turn}deg)`;
+    leaf.animate([{ transform: at(-20, -230, -80), opacity: 0 }, { transform: at(26, -165, 20), opacity: 1 }, { transform: at(-22, -95, -50) }, { transform: at(14, -35, 60) }, { transform: at(0, 0, 100 + i * 47) }]
+      .map(f => ({ ...f, easing: 'ease-in-out' })), { duration: 2600, delay: i * 260, fill: 'both' });
+  });
+}
