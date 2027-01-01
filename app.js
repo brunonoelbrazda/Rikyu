@@ -442,9 +442,6 @@ function describe(score) {
 
 // ---------- start screen ----------
 
-const again = $('quotes').firstElementChild.cloneNode(true);
-again.setAttribute('aria-hidden', 'true');
-$('quotes').append(again);
 translatePage();
 for (const [code, [name, flag]] of Object.entries(LANGUAGES)) {
   const b = button(name, () => {
