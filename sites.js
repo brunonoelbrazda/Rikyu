@@ -26,7 +26,7 @@ const chesscom = {
         const r = await fetch(url.replace('https://api.chess.com', './chesscom'));
         return r.headers.get('content-type')?.includes('json') ? r : Promise.reject();
       };
-      const response = await fetch(url).catch(relay).catch(offline('Chess.com'));
+      const response = await fetch(url).then(r => r.status === 403 ? Promise.reject() : r).catch(relay).catch(offline('Chess.com'));
       return check(response, 'Chess.com', username).json();
     };
     const { archives } = await get(`https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`);
