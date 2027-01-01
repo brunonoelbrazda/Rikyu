@@ -26,11 +26,15 @@ function hash(text) {
   return (h ^ h >>> 15) >>> 0;
 }
 
-function bowl(id, steaming) {
+export function lookOf(id) {
   const h = hash(id);
   const [glaze, clay] = GLAZES[h % GLAZES.length];
   const [rim, body] = SHAPES[(h >>> 4) % SHAPES.length];
-  const run = RUNS[(h >>> 8) % RUNS.length];
+  return { h, glaze, clay, rim, body, run: RUNS[(h >>> 8) % RUNS.length] };
+}
+
+function bowl(id, steaming) {
+  const { h, glaze, clay, rim, body, run } = lookOf(id);
   const clip = `bowl-${h % GLAZES.length}-${(h >>> 4) % SHAPES.length}-${h}`;
   return `<svg viewBox="0 -26 100 102" aria-hidden="true">
     ${steaming ? '<g class="steam"><path d="M40 8q-6-7 0-14t0-14"/><path d="M58 6q6-7 0-14t0-13"/></g>' : ''}
@@ -96,6 +100,7 @@ export function renderShelf(root, items, open) {
     const due = review.due <= now, date = played(item);
     const b = document.createElement('button');
     b.type = 'button';
+    b.dataset.id = p.id;
     b.innerHTML = bowl(p.id, due);
     const label = document.createElement('span');
     const move = `${Math.ceil(p.ply / 2)}${p.color === 'w' ? '.' : '…'} ${p.playedSan}`;

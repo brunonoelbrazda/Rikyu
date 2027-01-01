@@ -1,6 +1,7 @@
 import { Chess } from './vendor/chess.js';
 import { Chessground } from './vendor/chessground.min.js';
 import * as account from './account.js';
+import { serve } from './chawan.js';
 import { Engine } from './engine.js';
 import { CONFIG, PHASES, analyseGame, changedOutcome, formatEval, judgeMove, lineMoves, outcome, playOn, toMove } from './analysis.js';
 import { MOVE_MS, clearFx, fallenLeaves, pour, ripple, settle, shake, sweep, washIn } from './effects.js';
@@ -41,6 +42,7 @@ let timer = 0;        // the next scripted board move, if one is pending
 let helper = null;    // engine that judges the user's tries
 let seen = new Set(); // puzzles finished in this session
 let fromShelf = false; // the puzzle was opened from the shelf
+let round = [];        // bowls still to come in a review of the shelf
 let bowls = [];        // everything on the shelf
 let shown = [];        // the bowls that pass the filters
 let walked = false;    // the path to the tea house is only walked once per visit
@@ -216,7 +218,7 @@ function record(ok) {
 }
 
 function renderQueue() {
-  if (fromShelf) { $('queue').textContent = ''; return; }
+  if (fromShelf) { $('queue').textContent = round.length ? t('queue', { n: round.length }) : ''; return; }
   const { due, fresh } = queue();
   const pending = current && !solved ? 1 : 0;
   const n = due.length + fresh.length - (pending && [...due, ...fresh].includes(current) ? 1 : 0);
@@ -453,7 +455,7 @@ function reveal(success) {
     { href: from.link(current.game.url, { username: user, color: current.color, ply: current.ply }), target: '_blank', rel: 'noopener' });
   const wrap = el('p', ''); wrap.append(link); nodes.push(wrap);
   $('feedback').replaceChildren(...nodes);
-  setActions(fromShelf ? [t('toShelf'), openShelf, true] : [t('next'), nextPuzzle, true]);
+  setActions(fromShelf ? round.length ? [t('next'), nextBowl, true] : [t('toShelf'), openShelf, true] : [t('next'), nextPuzzle, true]);
   renderQueue();
 }
 
@@ -536,14 +538,14 @@ function fillShelf() {
   shown = bowls.filter(b => (phase === 'all' || b.puzzle.phase === phase) && (!who || b.account === who));
   renderShelf($('bowls'), shown, openBowl);
   $('shelf-note').textContent = shown.length ? '' : t(bowls.length ? 'shelfNone' : 'shelfEmpty');
-  $('clear').hidden = !shown.length;
+  $('clear').hidden = $('review').hidden = !shown.length;
 }
 
 // Clears the bowls that are on show, so the filters also choose what goes.
 async function clearShelf() {
   const gone = new Set(shown);
   $('clearing').close();
-  $('clear').disabled = true;
+  $('clear').disabled = $('review').disabled = true;
   try {
     await account.remove(shown);
     for (const { puzzle } of gone) delete reviews[puzzle.id]; // a practice session may still be going on
@@ -555,24 +557,45 @@ async function clearShelf() {
     fillShelf();
     if (!bowls.length) fallenLeaves($('bowls'));
   } catch (err) { $('shelf-note').textContent = t('clearFailed', { error: err.message }); }
-  $('clear').disabled = false;
+  $('clear').disabled = $('review').disabled = false;
 }
 
-function openBowl({ account: owner, puzzle, review }) {
+// Goes through the bowls on show: what is due first, then whatever was practised longest ago.
+async function reviewShelf() {
+  const now = Date.now(), due = b => b.review.due <= now;
+  const list = [...shown].sort((a, b) => due(b) - due(a) || (due(a) ? a.review.due - b.review.due : a.practised - b.practised));
+  const first = [...$('bowls').children].find(b => b.dataset.id === list[0].puzzle.id).querySelector('svg');
+  const place = first.getBoundingClientRect();
+  $('review').disabled = true;
+  first.style.visibility = 'hidden';
+  await serve(list[0].puzzle.id, place, () => takeDown(list));
+  $('review').disabled = false;
+}
+
+const openBowl = item => takeDown([item]);
+
+function takeDown(items) {
   session++;
-  token++;
-  clearFx();
   fromShelf = true;
   scanning = false;
-  results = []; older = []; partial = new Map(); seen = new Set();
-  reviews = { [puzzle.id]: review };
-  player = owner;
-  user = (puzzle.color === 'w' ? puzzle.game.white : puzzle.game.black).toLowerCase();
+  results = []; older = []; partial = new Map(); seen = new Set(); reviews = {};
+  round = [...items];
   $('stats').hidden = $('bar').hidden = true;
   setStatus('');
-  $('panel').classList.remove('solved');
   show('play');
   scrollTo(0, 0);
+  nextBowl();
+}
+
+function nextBowl() {
+  const { account: owner, puzzle, review } = round.shift();
+  token++;
+  later(0, () => {});
+  clearFx();
+  reviews[puzzle.id] = review;
+  player = owner;
+  user = (puzzle.color === 'w' ? puzzle.game.white : puzzle.game.black).toLowerCase();
+  $('panel').classList.remove('solved');
   load(puzzle);
 }
 
@@ -654,6 +677,7 @@ $('clear').onclick = () => {
   $('clear-count').textContent = t('clearCount', { n: shown.length, total: bowls.length });
   $('clearing').showModal();
 };
+$('review').onclick = reviewShelf;
 $('clear-yes').onclick = clearShelf;
 $('clear-no').onclick = () => $('clearing').close();
 $('to-shelf').onclick = openShelf;

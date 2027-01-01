@@ -191,6 +191,10 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
 .roji { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
 .roji svg { display: block; }
 
+/* A bowl served for review */
+.served { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
+.served svg { display: block; }
+
 /* Plain text pages */
 .page { max-width: 660px; padding: 40px 20px 60px; }
 .page h1 { margin: 0; line-height: 1.2; }
@@ -213,6 +217,8 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
 #shelf-phase label:has(:focus-visible) { outline: 2px solid var(--accent); }
 #shelf-phase input { position: absolute; opacity: 0; pointer-events: none; min-height: 0; }
 #shelf-player { min-width: 0; max-width: 100%; }
+#review { border-color: #55702f; background: #55702f; color: #fff; font-weight: 600; }
+#review:hover:not(:disabled) { background: #465e26; }
 #clear { margin-left: auto; padding: 8px 0; border: 0; background: none; color: var(--muted); }
 #clear:hover:not(:disabled) { color: var(--bad); }
 #shelf-note { margin: -14px 0 34px; }

@@ -11,6 +11,7 @@ Needs Python 3 and a modern browser, nothing to install.
 - `app.js`: the quiz, review schedule and statistics.
 - `effects.js`: the board's ripples and piece movements, drawn over chessground, and the broom that clears the shelf.
 - `roji.js`: the walk along the garden path to the tea house, on the way to the shelf.
+- `chawan.js`: the bowl that is served and turned when a review of the shelf starts.
 - `recap.js`: the clock and evaluation bar that replay the blunder.
 - `i18n.js`: all text on the site, in English, Spanish, German, Hindi, Russian and Italian.
 - `account.js`: signing in and saved blunders, through the Supabase project in `config.js`. `supabase/schema.sql` creates its tables and access rules.
