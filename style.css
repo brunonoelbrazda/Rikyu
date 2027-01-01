@@ -264,16 +264,33 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
     repeating-linear-gradient(rgb(20 10 2 / .55) 0, rgb(20 10 2 / 0) 46px, rgb(20 10 2 / 0) var(--row)),
     linear-gradient(90deg, #38230f, #57391f 12% 88%, #38230f);
 }
-#bowls > button { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 0 calc(var(--plank) - 1px); border: 0; border-radius: 0; background: none; }
-#bowls > button > svg { width: 92px; height: auto; filter: drop-shadow(0 4px 3px rgb(15 8 0 / .5)); transition: translate .25s; }
-#bowls > button:hover > svg { translate: 0 -5px; }
-#bowls > button:focus-visible { outline-color: #f3ead2; outline-offset: -4px; }
+#bowls .slot { position: relative; display: grid; min-width: 0; }
+#bowls .remove { position: absolute; top: 58px; right: 2px; display: grid; place-items: center; width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: #f3ead2; font-size: 1.25rem; line-height: 1; opacity: 0; transition: opacity .15s; }
+#bowls .slot:hover .remove, #bowls .remove:focus-visible { opacity: .75; }
+#bowls .remove:hover, #bowls .remove:focus-visible { background: rgb(15 8 0 / .55); opacity: 1; outline-color: #f3ead2; }
+@media (hover: none) { #bowls .remove { opacity: .5; } }
+#gone { position: fixed; left: 50%; bottom: 20px; z-index: 30; translate: -50% 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 8px 8px 8px 18px; border-radius: 12px; background: #33261a; color: #f3ead2; box-shadow: 0 8px 24px rgb(40 28 10 / .45); }
+#undo { flex: none; border: 0; background: #f3ead2; color: #33261a; font-weight: 600; }
+/* A bowl that turns out to be a tanuki */
+html:has(.shelf), .shelf { overflow-x: clip; }
+.tanuki { position: absolute; z-index: 20; pointer-events: none; }
+.tanuki svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 100%; filter: drop-shadow(0 4px 3px rgb(15 8 0 / .5)); }
+.tanuki :is(.shell, .part, .leg, .eyes, .smoke circle, .hat) { transform-box: fill-box; transform-origin: 50% 50%; }
+.tanuki .shell { transform-origin: 50% 100%; }
+.tanuki .leg { transform-origin: 50% 0; }
+.tanuki .tail { transform-origin: 100% 70%; }
+.tanuki .head { transform-origin: 20% 80%; }
+.tanuki .smoke { fill: #f7f1df; }
+#bowls .open { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 0 calc(var(--plank) - 1px); border: 0; border-radius: 0; background: none; }
+#bowls .open > svg { width: 92px; height: auto; filter: drop-shadow(0 4px 3px rgb(15 8 0 / .5)); transition: translate .25s; }
+#bowls .open:hover > svg { translate: 0 -5px; }
+#bowls .open:focus-visible { outline-color: #f3ead2; outline-offset: -4px; }
 /* A tin of matcha opens each week, month or year. */
 #bowls h3 { position: relative; display: flex; align-items: flex-end; justify-content: center; margin: 0; padding-bottom: calc(var(--plank) - 1px); }
 #bowls h3 svg { width: 84px; height: auto; filter: drop-shadow(0 4px 3px rgb(15 8 0 / .5)); }
 #bowls h3 span { position: absolute; bottom: calc(var(--plank) + 16px); display: grid; place-items: center; width: 60px; height: 42px; color: #3d5220; font-size: .78rem; line-height: 1.2; text-align: center; }
 /* A paper slip hangs from the board under each bowl. */
-#bowls > button > span { position: absolute; top: calc(100% - 7px); z-index: 1; max-width: 96px; padding: 2px 8px 3px; border-radius: 1px; background: #f3ead2; color: #33261a; font-size: .8rem; line-height: 1.25; box-shadow: 0 2px 3px rgb(15 8 0 / .4); white-space: nowrap; }
+#bowls .open > span { position: absolute; top: calc(100% - 7px); z-index: 1; max-width: 96px; padding: 2px 8px 3px; border-radius: 1px; background: #f3ead2; color: #33261a; font-size: .8rem; line-height: 1.25; box-shadow: 0 2px 3px rgb(15 8 0 / .4); white-space: nowrap; }
 #bowls small { display: block; overflow: hidden; text-overflow: ellipsis; color: #6d5a43; font-size: .72rem; }
 .steam path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; opacity: 0; animation: steam 3.4s ease-in-out infinite; }
 .steam path + path { animation-delay: 1.3s; }
@@ -287,10 +304,10 @@ cg-board square.wrong { background-color: rgb(178 72 56 / .58); }
   #cabinet { --row: 162px; padding: 0 8px; }
   #cabinet::before { inset-inline: -8px; }
   #bowls { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); padding: 0; }
-  #bowls > button > svg { width: 74px; }
+  #bowls .open > svg { width: 74px; }
   #bowls h3 svg { width: 76px; }
   #bowls h3 span { bottom: calc(var(--plank) + 14px); width: 54px; height: 38px; font-size: .72rem; }
   #shelf-phase label { padding: 7px 9px; font-size: .85rem; }
   #drawers i { height: 54px; }
 }
-@media (prefers-reduced-motion: reduce) { .seal svg { animation: none; } .steam path { animation: none; opacity: .45; } #bowls > button > svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .seal svg { animation: none; } .steam path { animation: none; opacity: .45; } #bowls .open > svg { transition: none; } }

@@ -77,8 +77,8 @@ function periods(items) {
 const TIN = `<svg viewBox="0 0 100 124" aria-hidden="true"><rect x="14" y="30" width="72" height="92" rx="5" fill="#55702f"/><rect x="11" y="6" width="78" height="30" rx="7" fill="#6d8c3c"/>
   <path fill="#3d5220" d="M11 33h78v4H11z"/><rect x="14" y="52" width="72" height="50" fill="#f3ead2"/><path fill="#c9a66b" d="M14 50h72v2H14zM14 102h72v2H14z"/><rect x="11" y="6" width="78" height="116" rx="7" fill="url(#bowl-shade)"/></svg>`;
 
-// `items` as returned by loadBlunders. `open` is called with the one that is clicked.
-export function renderShelf(root, items, open) {
+// `items` as returned by loadBlunders. `open` is called with the one that is clicked, `remove` also with its place.
+export function renderShelf(root, items, open, remove) {
   const day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' });
   const month = new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' });
   const dayAndYear = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
@@ -98,9 +98,16 @@ export function renderShelf(root, items, open) {
   function slot(item) {
     const { puzzle: p, review } = item, site = siteOf(p.game.url).label;
     const due = review.due <= now, date = played(item);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.id = p.id;
+    const place = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button');
+    place.className = 'slot';
+    place.dataset.id = p.id;
+    b.type = x.type = 'button';
+    b.className = 'open';
+    x.className = 'remove';
+    x.textContent = '×';
+    x.title = t('remove');
+    x.setAttribute('aria-label', `${t('remove')}: ${p.playedSan}, ${dayAndYear.format(date)}`);
+    x.onclick = e => remove(item, place, e);
     b.innerHTML = bowl(p.id, due);
     const label = document.createElement('span');
     const move = `${Math.ceil(p.ply / 2)}${p.color === 'w' ? '.' : '…'} ${p.playedSan}`;
@@ -113,6 +120,7 @@ export function renderShelf(root, items, open) {
     b.title = [`${playerOf(item)} (${site})`, t('versus', { name: p.game[opponent[0]], rating: p.game[opponent[1]] }), dayAndYear.format(date)].join(', ') + (due ? `. ${t('due')}` : '');
     b.setAttribute('aria-label', `${move}, ${b.title}`);
     b.onclick = () => open(item);
-    return b;
+    place.append(b, x);
+    return place;
   }
 }

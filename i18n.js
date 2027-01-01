@@ -2,7 +2,7 @@
 // {name} marks a value that is filled in.
 const TEXT = {
   en: {
-    reviewBowls: 'Review bowls', clear: 'Clear bowls', clearTitle: 'Clear these bowls?', clearCount: 'Bowls to clear: {n} of {total}.', clearText: 'These blunders and their reviews leave your history for good.', clearNo: 'Keep them', clearYes: 'Clear', clearFailed: 'Could not clear your bowls. {error}',
+    remove: 'Remove this bowl', removed: 'The bowl has left your shelf.', undo: 'Bring it back', reviewBowls: 'Review bowls', clear: 'Clear bowls', clearTitle: 'Clear these bowls?', clearCount: 'Bowls to clear: {n} of {total}.', clearText: 'These blunders and their reviews leave your history for good.', clearNo: 'Keep them', clearYes: 'Clear', clearFailed: 'Could not clear your bowls. {error}',
     player: 'Player', allPlayers: 'All players', shelfNone: 'No bowls here. Try another filter.',
     accountTitle: 'Your free account', perk4: 'Go two moves deeper on every blunder you solve',
     deeper: 'Go deeper, {n} of {total}: the reply is {san}. What do you play now?', fullLine: 'The full line',
@@ -51,7 +51,7 @@ const TEXT = {
     due: 'Due for review', toShelf: 'Back to the shelf', doneFree: 'You have practised all of these. Go back to the start and pick more games.',
   },
   es: {
-    reviewBowls: 'Repasar cuencos', clear: 'Vaciar cuencos', clearTitle: '¿Vaciar estos cuencos?', clearCount: 'Cuencos que se borrarán: {n} de {total}.', clearText: 'Estos errores y sus repasos desaparecerán de tu historial para siempre.', clearNo: 'Conservarlos', clearYes: 'Vaciar', clearFailed: 'No se pudieron borrar tus cuencos. {error}',
+    remove: 'Quitar este cuenco', removed: 'El cuenco se ha ido de tu estante.', undo: 'Traerlo de vuelta', reviewBowls: 'Repasar cuencos', clear: 'Vaciar cuencos', clearTitle: '¿Vaciar estos cuencos?', clearCount: 'Cuencos que se borrarán: {n} de {total}.', clearText: 'Estos errores y sus repasos desaparecerán de tu historial para siempre.', clearNo: 'Conservarlos', clearYes: 'Vaciar', clearFailed: 'No se pudieron borrar tus cuencos. {error}',
     player: 'Jugador', allPlayers: 'Todos los jugadores', shelfNone: 'Aquí no hay cuencos. Prueba otro filtro.',
     accountTitle: 'Tu cuenta gratuita', perk4: 'Profundiza dos jugadas más en cada error que resuelvas',
     deeper: 'Más a fondo, {n} de {total}: la respuesta es {san}. ¿Qué juegas ahora?', fullLine: 'La línea completa',
@@ -100,7 +100,7 @@ const TEXT = {
     due: 'Toca repasar', toShelf: 'Volver al estante', doneFree: 'Ya has practicado todas. Vuelve al inicio y elige más partidas.',
   },
   de: {
-    reviewBowls: 'Schalen wiederholen', clear: 'Schalen abräumen', clearTitle: 'Diese Schalen abräumen?', clearCount: 'Schalen, die gelöscht werden: {n} von {total}.', clearText: 'Diese Patzer und ihre Wiederholungen verschwinden endgültig aus deinem Verlauf.', clearNo: 'Behalten', clearYes: 'Abräumen', clearFailed: 'Deine Schalen konnten nicht abgeräumt werden. {error}',
+    remove: 'Diese Schale entfernen', removed: 'Die Schale hat dein Regal verlassen.', undo: 'Zurückholen', reviewBowls: 'Schalen wiederholen', clear: 'Schalen abräumen', clearTitle: 'Diese Schalen abräumen?', clearCount: 'Schalen, die gelöscht werden: {n} von {total}.', clearText: 'Diese Patzer und ihre Wiederholungen verschwinden endgültig aus deinem Verlauf.', clearNo: 'Behalten', clearYes: 'Abräumen', clearFailed: 'Deine Schalen konnten nicht abgeräumt werden. {error}',
     player: 'Spieler', allPlayers: 'Alle Spieler', shelfNone: 'Hier stehen keine Schalen. Wähle einen anderen Filter.',
     accountTitle: 'Dein kostenloses Konto', perk4: 'Geh bei jedem gelösten Patzer zwei Züge tiefer',
     deeper: 'Tiefer, {n} von {total}: Die Antwort ist {san}. Was spielst du jetzt?', fullLine: 'Die ganze Variante',
@@ -149,7 +149,7 @@ const TEXT = {
     due: 'Wiederholung fällig', toShelf: 'Zurück zum Regal', doneFree: 'Du hast alle geübt. Geh zum Start und wähle weitere Partien.',
   },
   hi: {
-    reviewBowls: 'प्याले दोहराएँ', clear: 'प्याले हटाएँ', clearTitle: 'ये प्याले हटाएँ?', clearCount: 'हटाए जाने वाले प्याले: {total} में से {n}।', clearText: 'ये गलतियाँ और इनके दोहराव आपके इतिहास से हमेशा के लिए हट जाएँगे।', clearNo: 'रहने दें', clearYes: 'हटाएँ', clearFailed: 'आपके प्याले हटाए नहीं जा सके। {error}',
+    remove: 'यह प्याला हटाएँ', removed: 'प्याला आपकी शेल्फ़ से चला गया।', undo: 'वापस लाएँ', reviewBowls: 'प्याले दोहराएँ', clear: 'प्याले हटाएँ', clearTitle: 'ये प्याले हटाएँ?', clearCount: 'हटाए जाने वाले प्याले: {total} में से {n}।', clearText: 'ये गलतियाँ और इनके दोहराव आपके इतिहास से हमेशा के लिए हट जाएँगे।', clearNo: 'रहने दें', clearYes: 'हटाएँ', clearFailed: 'आपके प्याले हटाए नहीं जा सके। {error}',
     player: 'खिलाड़ी', allPlayers: 'सभी खिलाड़ी', shelfNone: 'यहाँ कोई प्याला नहीं है। दूसरा फ़िल्टर आज़माएँ।',
     accountTitle: 'आपका मुफ़्त खाता', perk4: 'हल की गई हर गलती में दो चाल और गहरे जाएँ',
     deeper: 'और गहरे, {total} में से {n}: जवाब है {san}। अब आप क्या खेलेंगे?', fullLine: 'पूरी लाइन',
@@ -198,7 +198,7 @@ const TEXT = {
     due: 'दोहराने का समय', toShelf: 'शेल्फ़ पर लौटें', doneFree: 'आपने इन सबका अभ्यास कर लिया है। शुरुआत पर लौटकर और बाज़ियाँ चुनें।',
   },
   ru: {
-    reviewBowls: 'Повторить чаши', clear: 'Убрать чаши', clearTitle: 'Убрать эти чаши?', clearCount: 'Будет удалено чаш: {n} из {total}.', clearText: 'Эти зевки и их повторения навсегда исчезнут из вашей истории.', clearNo: 'Оставить', clearYes: 'Убрать', clearFailed: 'Не удалось убрать ваши чаши. {error}',
+    remove: 'Убрать эту чашу', removed: 'Чаша сбежала с вашей полки.', undo: 'Вернуть', reviewBowls: 'Повторить чаши', clear: 'Убрать чаши', clearTitle: 'Убрать эти чаши?', clearCount: 'Будет удалено чаш: {n} из {total}.', clearText: 'Эти зевки и их повторения навсегда исчезнут из вашей истории.', clearNo: 'Оставить', clearYes: 'Убрать', clearFailed: 'Не удалось убрать ваши чаши. {error}',
     player: 'Игрок', allPlayers: 'Все игроки', shelfNone: 'Здесь нет чаш. Попробуйте другой фильтр.',
     accountTitle: 'Ваш бесплатный аккаунт', perk4: 'Углубляйтесь ещё на два хода в каждом решённом зевке',
     deeper: 'Глубже, {n} из {total}: ответ {san}. Как вы сыграете теперь?', fullLine: 'Весь вариант',
@@ -247,7 +247,7 @@ const TEXT = {
     due: 'Пора повторить', toShelf: 'Назад к полке', doneFree: 'Вы разобрали все позиции. Вернитесь в начало и выберите другие партии.',
   },
   it: {
-    reviewBowls: 'Ripassa le ciotole', clear: 'Svuota lo scaffale', clearTitle: 'Togliere queste ciotole?', clearCount: 'Ciotole da eliminare: {n} di {total}.', clearText: 'Questi errori e i loro ripassi spariranno per sempre dalla tua cronologia.', clearNo: 'Tienile', clearYes: 'Togli', clearFailed: 'Impossibile togliere le tue ciotole. {error}',
+    remove: 'Togli questa ciotola', removed: 'La ciotola ha lasciato lo scaffale.', undo: 'Riportala qui', reviewBowls: 'Ripassa le ciotole', clear: 'Svuota lo scaffale', clearTitle: 'Togliere queste ciotole?', clearCount: 'Ciotole da eliminare: {n} di {total}.', clearText: 'Questi errori e i loro ripassi spariranno per sempre dalla tua cronologia.', clearNo: 'Tienile', clearYes: 'Togli', clearFailed: 'Impossibile togliere le tue ciotole. {error}',
     player: 'Giocatore', allPlayers: 'Tutti i giocatori', shelfNone: 'Qui non ci sono ciotole. Prova un altro filtro.',
     accountTitle: 'Il tuo account gratuito', perk4: 'Vai due mosse più a fondo in ogni errore che risolvi',
     deeper: 'Più a fondo, {n} di {total}: la risposta è {san}. Cosa giochi ora?', fullLine: 'La linea completa',

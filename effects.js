@@ -140,7 +140,7 @@ export async function sweep(shelf) {
   const from = area.left - 150, way = area.width + 190;
   const x = Array.from({ length: 9 }, (_, i) => ({ transform: `translateX(${from + way * i / 8}px) rotate(${i % 2 ? -14 : 12}deg)`, opacity: i === 8 ? 0 : 1, easing: 'ease-in-out' }));
   broom.animate(x, { duration: SWEEP, fill: 'both' });
-  for (const thing of shelf.querySelectorAll(':scope > button, :scope > h3')) {
+  for (const thing of shelf.querySelectorAll(':scope > .slot, :scope > h3')) {
     const r = thing.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) continue; // nobody sees it go
     const turn = 50 + Math.random() * 70;

@@ -10,6 +10,7 @@ import { LANGUAGES, daysAgo, lang, setLanguage, t, translatePage } from './i18n.
 import { walk } from './roji.js';
 import { playerOf, renderShelf } from './shelf.js';
 import { SITES, siteOf } from './sites.js';
+import { closeRanks, runAway } from './tanuki.js';
 
 const $ = id => document.getElementById(id);
 const DAY = 86_400_000;
@@ -45,6 +46,7 @@ let fromShelf = false; // the puzzle was opened from the shelf
 let round = [];        // bowls still to come in a review of the shelf
 let bowls = [];        // everything on the shelf
 let shown = [];        // the bowls that pass the filters
+const leaving = new Set(); // ids of bowls that are being removed
 let walked = false;    // the path to the tea house is only walked once per visit
 let session = 0;       // a scan stops once this has moved on
 
@@ -517,6 +519,7 @@ async function openShelf() {
     current = null;
   }
   $('shelf-note').textContent = '';
+  $('gone').hidden = true;
   $('bowls').replaceChildren();
   $('sieve').hidden = true;
   const arrive = () => { show('shelf'); scrollTo(0, 0); };
@@ -524,7 +527,7 @@ async function openShelf() {
   walked = true;
   try {
     await account.save(); // anything a lost connection left behind
-    bowls = await account.loadBlunders();
+    bowls = (await account.loadBlunders()).filter(b => !leaving.has(b.puzzle.id));
     listPlayers();
     fillShelf();
   } catch (err) { $('shelf-note').textContent = t('shelfFailed', { error: err.message }); }
@@ -543,7 +546,7 @@ function listPlayers() {
 function fillShelf() {
   const phase = document.querySelector('[name=shelf-phase]:checked').value, who = $('shelf-player').value;
   shown = bowls.filter(b => (phase === 'all' || b.puzzle.phase === phase) && (!who || b.account === who));
-  renderShelf($('bowls'), shown, openBowl);
+  renderShelf($('bowls'), shown, openBowl, removeBowl);
   $('shelf-note').textContent = shown.length ? '' : t(bowls.length ? 'shelfNone' : 'shelfEmpty');
   $('clear').hidden = $('review').hidden = !shown.length;
 }
@@ -551,6 +554,7 @@ function fillShelf() {
 // Clears the bowls that are on show, so the filters also choose what goes.
 async function clearShelf() {
   const gone = new Set(shown);
+  $('gone').hidden = true;
   $('clearing').close();
   $('clear').disabled = $('review').disabled = true;
   try {
@@ -565,6 +569,52 @@ async function clearShelf() {
     if (!bowls.length) fallenLeaves($('bowls'));
   } catch (err) { $('shelf-note').textContent = t('clearFailed', { error: err.message }); }
   $('clear').disabled = $('review').disabled = false;
+}
+
+// Takes one bowl off the shelf at once, and offers to bring it back for a while.
+let goneTimer = 0;
+async function removeBowl(item, slot, event) {
+  const { id } = item.puzzle, review = reviews[id];
+  const redraw = () => closeRanks($('bowls'), () => { listPlayers(); fillShelf(); });
+  const putBack = () => {
+    leaving.delete(id);
+    if (review) reviews[id] = review;
+    if (!bowls.some(b => b.puzzle.id === id)) bowls.push(item);
+    redraw();
+  };
+  leaving.add(id);
+  bowls = bowls.filter(b => b !== item);
+  shown = shown.filter(b => b !== item);
+  delete reviews[id]; // a practice session may still be going on
+  let back = false;
+  const removed = account.remove([item]).then(() => true, err => {
+    $('gone').hidden = true;
+    $('shelf-note').textContent = t('clearFailed', { error: err.message });
+    return false;
+  });
+  $('shelf-note').textContent = '';
+  $('gone').hidden = false;
+  if (!event.detail) $('undo').focus(); // pressed with the keyboard, and the button is about to go
+  clearTimeout(goneTimer);
+  goneTimer = setTimeout(() => { $('gone').hidden = true; }, 10_000);
+  $('undo').onclick = async () => {
+    back = true;
+    $('gone').hidden = true;
+    if (!await removed) return;
+    try { await account.save(item); } catch { $('shelf-note').textContent = t('saveFailed'); } // it is tried again later
+    putBack();
+  };
+  await runAway(slot);
+  if (!await removed) {
+    const why = $('shelf-note').textContent;
+    putBack();
+    $('shelf-note').textContent = why;
+    return;
+  }
+  leaving.delete(id);
+  if (back) return;
+  redraw();
+  if (!bowls.length) fallenLeaves($('bowls'));
 }
 
 // Goes through the bowls on show: what is due first, then whatever was practised longest ago.
@@ -582,6 +632,7 @@ async function reviewShelf() {
 const openBowl = item => takeDown([item]);
 
 function takeDown(items) {
+  $('gone').hidden = true;
   session++;
   fromShelf = true;
   scanning = false;
